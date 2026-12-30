@@ -106,50 +106,37 @@ if ( $_REQUEST['modfunc'] == 'gradebook' )
 
 	if ( ! empty( $points_RET ) )
 	{
+		// Gradebook aggregation and the eligibility code decision live
+		// in shared services, also used by Grades. This page keeps the
+		// SQL, the letter-grade lookup and all persistence.
+		$gradebook_calculator = new RosarioSIS\Core\GradebookPointsCalculator();
+
+		$eligibility_evaluator = new RosarioSIS\Core\EligibilityEvaluator();
+
 		foreach ( (array) $points_RET as $student_id => $student )
 		{
-			$total = $total_percent = 0;
+			$gradebook_result = $gradebook_calculator->forEligibility(
+				(array) $student,
+				! empty( $gradebook_config['WEIGHT'] )
+			);
 
-			foreach ( (array) $student as $partial_points )
-			{
-				if ( $partial_points['PARTIAL_TOTAL'] != 0 )
-				{
-					$total += $partial_points['PARTIAL_POINTS'] * $partial_points['FINAL_GRADE_PERCENT'] / $partial_points['PARTIAL_TOTAL'];
-					$total_percent += $partial_points['FINAL_GRADE_PERCENT'];
-				}
-			}
-
-			if ( $total_percent != 0 )
-			{
-				$total /= $total_percent;
-			}
+			// Null ratio (N/A) was passed to the letter-grade lookup as 0.
+			$total = is_null( $gradebook_result->ratio ) ? 0 : $gradebook_result->ratio;
 
 			$grade_id = _makeLetterGrade( $total, 0, 0, 'ID' );
 
 			$grade = isset( $grades_RET[ $grade_id ][1] ) ? $grades_RET[ $grade_id ][1] : [];
 
-			$code = 'PASSING';
-
-			if ( $total_percent == 0 )
-			{
-				/**
-				 * Excused (*) for all assignments case
-				 * or only E/C (extra credit) assignments case
-				 *
-				 * @since 12.4 Select Incomplete code when N/A grade
-				 */
-				$code = 'INCOMPLETE';
-			}
-			elseif ( ! $grade // Grade not found
-				|| $grade['GPA_VALUE'] == '0'
-				|| ! $grade['GPA_VALUE'] )
-			{
-				$code = 'FAILING';
-			}
-			elseif ( $grade['GPA_VALUE'] < ( SchoolInfo( 'REPORTING_GP_SCALE' ) / 2 ) )
-			{
-				$code = 'BORDERLINE';
-			}
+			/**
+			 * Excused (*) for all assignments case
+			 * or only E/C (extra credit) assignments case:
+			 * Incomplete code when N/A grade.
+			 */
+			$code = $eligibility_evaluator->evaluate(
+				$grade ? $grade : null,
+				$gradebook_result->totalPercent,
+				(float) SchoolInfo( 'REPORTING_GP_SCALE' )
+			);
 
 			if ( ! empty( $current_RET[$student_id] ) )
 			{

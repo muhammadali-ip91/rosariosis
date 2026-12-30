@@ -249,71 +249,24 @@ function FinalGradesQtrOrProCalculate( $cp_id, $mp_id, $assignment_type_id = 0 )
 
 	$import_RET = [];
 
+	// Gradebook aggregation lives in the shared calculator service,
+	// also used by Eligibility. This function keeps the SQL, the
+	// letter-grade lookup and the return shape.
+	$gradebook_calculator = new RosarioSIS\Core\GradebookPointsCalculator();
+
+	$gradebook_config_obj = new RosarioSIS\Core\GradebookConfig(
+		! empty( $gradebook_config['WEIGHT'] ),
+		! empty( $gradebook_config['WEIGHT_ASSIGNMENTS'] )
+	);
+
 	foreach ( (array) $points_RET as $student_id => $student )
 	{
-		$total = $total_percent = $total_weighted = $total_weights = 0;
-
-		foreach ( (array) $student as $partial_points )
-		{
-			/**
-			 * Do not include Extra Credit assignments
-			 * when Total Points is 0 for the Type
-			 * if the Gradebook is configured to Weight Grades:
-			 * Division by zero is impossible.
-			 */
-			if ( $partial_points['PARTIAL_TOTAL'] != 0
-				|| empty( $gradebook_config['WEIGHT'] ) )
-			{
-				$total += $partial_points['PARTIAL_POINTS'] * ( ! empty( $gradebook_config['WEIGHT'] ) ?
-					$partial_points['FINAL_GRADE_PERCENT'] / $partial_points['PARTIAL_TOTAL'] :
-					1
-				);
-
-				$total_percent += ( ! empty( $gradebook_config['WEIGHT'] ) ?
-					$partial_points['FINAL_GRADE_PERCENT'] :
-					$partial_points['PARTIAL_TOTAL']
-				);
-
-				if ( ! empty( $gradebook_config['WEIGHT_ASSIGNMENTS'] ) )
-				{
-					// @since 11.0 Add Weight Assignments option
-					$total_weighted += ( ! empty( $gradebook_config['WEIGHT'] ) && $partial_points['PARTIAL_WEIGHT'] ?
-						$partial_points['FINAL_GRADE_PERCENT'] *
-							( $partial_points['PARTIAL_WEIGHTED_GRADE'] / $partial_points['PARTIAL_WEIGHT'] ) :
-						$partial_points['PARTIAL_WEIGHTED_GRADE'] );
-
-					$total_weights += $partial_points['PARTIAL_WEIGHT'];
-				}
-			}
-		}
-
-		if ( $total_percent != 0 )
-		{
-			$total /= $total_percent;
-		}
-		else
-		{
-			/**
-			 * Excused (*) for all assignments case
-			 * or only E/C (extra credit) assignments case
-			 *
-			 * @since 12.2 Save null percent: N/A final grade
-			 */
-			$total = null;
-		}
-
-		if ( ! empty( $gradebook_config['WEIGHT_ASSIGNMENTS'] )
-			&& $total_weights > 0
-			&& $total_percent != 0 )
-		{
-			// @since 11.0 Add Weight Assignments option
-			$total = $total_weighted / $total_weights;
-
-			if ( ! empty( $gradebook_config['WEIGHT'] ) )
-			{
-				$total = $total_weighted / $total_percent;
-			}
-		}
+		// Null ratio: Excused (*) for all assignments case
+		// or only E/C (extra credit) assignments case, N/A final grade.
+		$total = $gradebook_calculator->forFinalGrade(
+			(array) $student,
+			$gradebook_config_obj
+		)->ratio;
 
 		if ( ! is_null( $total ) )
 		{
