@@ -27,12 +27,23 @@ procedural adapters, in three branched increments, guarded by a
 14-scenario golden-master characterization suite that stayed
 **14/14 identical** at every stage:
 
-| Branch | Change |
+| Stage | Change |
 |---|---|
-| `baseline` | Unmodified upstream RosarioSIS (commit `5eb503245dc40c680c079457bdd7dbf2f4639718`); team docs/tests layer is on `mobile` and later branches |
-| `increment-1` | `GradebookPointsCalculator` + `EligibilityEvaluator` |
-| `increment-2` | `AttendanceDailyCalculator` + `ScheduleConflictChecker` |
-| `increment-3` | `FinalGradeCalculator` + `CreditPolicy` |
+| `baseline` branch | Untouched upstream RosarioSIS only (commit `5eb503245dc40c680c079457bdd7dbf2f4639718`). It deliberately contains **no team code, docs or tests** — it is the pre-change reference point. |
+| commit `97a3617` on `mobile` | Team layer: evidence docs (`docs/`), characterization suite (`tests/characterization/`), decision/effort/AI-use logs. This is the safety-net stage **before** any code transformation; the golden outputs in the suite were captured from the untouched baseline code. |
+| `increment-1` branch | `GradebookPointsCalculator` + `EligibilityEvaluator` |
+| `increment-2` branch | `AttendanceDailyCalculator` + `ScheduleConflictChecker` |
+| `increment-3` branch | `FinalGradeCalculator` + `CreditPolicy` |
+
+Stages are currently **branches, not tags**. Tags will be created via
+GitHub Releases (pending); until then each branch marks its stage.
+
+History honesty note: this team started from scratch on 29–30 Dec 2026,
+after the M0–M3 milestone windows had passed, so the work was done on a
+compressed schedule and the evidence package (including increment and
+final reports) landed in the first team commit, before the increment
+code commits that follow it in history. Nothing was backdated; commit
+dates are the real dates the work was pushed.
 
 Final state: 6 services + 4 value objects, 7 smell types addressed,
 core code lines 9,624 → 9,555, core globals 35 → 33, functions over
@@ -83,8 +94,9 @@ data reconciles by counts/checksums (see increment reports in
 Evidence reports are in `docs/` (system selection, evaluation,
 recovery, core freeze, characterization, baseline metrics, Delta
 design, increment reports, verification, economics, final report,
-handover). Decisions: `DECISIONS.md`. Effort: `EFFORT_LOG.md`.
-AI assistance disclosure: `AI_USE_LOG.md`.
+handover). Architecture diagrams: `docs/Diagrams.md`. Risks:
+`docs/Risk_Register.md`. Decisions: `DECISIONS.md`. Effort:
+`EFFORT_LOG.md`. AI assistance disclosure: `AI_USE_LOG.md`.
 
 ## Attribution and licence
 
