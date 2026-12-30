@@ -349,3 +349,8 @@ plugins/update.sh
 locale/fr_FR.utf8_ParisComSup
 functions/1GetMP.php
 assets/themes/CoolAdmin
+
+# COMP-473 team layer
+/config.inc.php
+*.local.php
+/tests/characterization/*.log

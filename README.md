@@ -1,141 +1,97 @@
-RosarioSIS Student Information System
-=====================================
+# COMP-473 RosarioSIS Re-engineering
 
-[<img src="http://www.rosariosis.org/wp-content/uploads/2013/02/rosariosis_logo2half.png" width="144" />](https://www.rosariosis.org)
+Incremental re-engineering of the **Academic Performance Core** of
+[RosarioSIS](https://www.rosariosis.org/), an open-source school Student
+Information System, for COMP-473 Software Re-engineering (Fall 2026),
+PAF-IAST.
 
-License
--------
+In-scope core (29 files, 9,624 code lines at baseline): Students,
+Scheduling, Attendance, Grades and Eligibility — the chain
+Student → Enrolment → Schedule → Attendance/Grades → Report Card /
+Eligibility. See `docs/Core_Scope_Freeze.md`.
 
-RosarioSIS is "free" software released under the [GNU General Public License version 2](LICENSE).
+## Team
 
-Your [contributions](https://www.rosariosis.org/contribute/) are welcome.
+- Muhammad Ali — B23F0001SE004
+- Hamza Rafique Awan — registration number [confirm]
+- Ubaid Ullah Khan — registration number [confirm]
 
+All commits so far are Muhammad Ali's. Hamza's and Ubaid's review
+commits are pending; no contribution is fabricated in their names.
 
-Installation
-------------
+## What was done
 
-Minimum requirements: PHP 5.5.9 & PostgreSQL 9.2 or MySQL 5.6/MariaDB.
+A strangler migration extracted pure object-oriented services under
+`classes/RosarioSIS/Core/` (namespace `RosarioSIS\Core`) behind thin
+procedural adapters, in three branched increments, guarded by a
+14-scenario golden-master characterization suite that stayed
+**14/14 identical** at every stage:
 
-For installation directions, consult the [INSTALL.md](https://gitlab.com/francoisjacquet/rosariosis/-/blob/mobile/INSTALL.md) file.
+| Branch | Change |
+|---|---|
+| `baseline` | Unmodified upstream RosarioSIS (commit `5eb503245dc40c680c079457bdd7dbf2f4639718`); team docs/tests layer is on `mobile` and later branches |
+| `increment-1` | `GradebookPointsCalculator` + `EligibilityEvaluator` |
+| `increment-2` | `AttendanceDailyCalculator` + `ScheduleConflictChecker` |
+| `increment-3` | `FinalGradeCalculator` + `CreditPolicy` |
 
+Final state: 6 services + 4 value objects, 7 smell types addressed,
+core code lines 9,624 → 9,555, core globals 35 → 33, functions over
+100 lines 13 → 12, no database schema change. Two numeric targets
+(globals ≤ 28, long functions ≤ 10) were honestly missed; see
+`docs/Verification_and_Quality_Report.md`.
 
-Documentation
--------------
+## Setup (clean checkout, under 30 minutes)
 
-[Documentation](https://www.rosariosis.org/documentation/): Quick Setup Guide, User Manuals, Report samples, Tips, Wiki.
+Requirements: PHP 8.3 (extensions: mysqli, pdo_mysql, intl, mbstring,
+gd, curl, xml, zip, gettext) and MariaDB 10.11 / MySQL. PostgreSQL is
+supported upstream but was not exercised in this project.
 
+1. Create a database and user, e.g. `rosariosis_db` (utf8mb4).
+2. Copy `config.inc.sample.php` to `config.inc.php` and fill in your
+   local database settings. `config.inc.php` is git-ignored; never
+   commit real credentials.
+3. Serve the folder, e.g. `php -S 127.0.0.1:8080 -t .`
+4. Open `InstallDatabase.php` in the browser and run the installer.
+5. Open `diagnostic.php` — it should report the installation is
+   properly configured — then log in at `index.php`.
 
-Demo
-----
+## Characterization tests (one command)
 
-Try RosarioSIS: access the [online demonstration](https://www.rosariosis.org/demo/).
+```bash
+cd tests/characterization
+php run.php
+```
 
+This resets a dedicated `rosariosis_test` database, seeds a
+deterministic academic data set, runs scenarios CT-01…CT-14 against
+the real application code and compares with `golden.json`.
+Database settings come from environment variables
+(`ROSARIOSIS_TEST_DB_HOST/PORT/USER/PASSWORD/NAME`) or fall back to
+`config.inc.php` with the database name replaced. See
+`tests/characterization/README.md`.
 
-Official site
--------------
+## Rollback
 
-rosariosis.org: [English](https://www.rosariosis.org) • [Español](https://www.rosariosis.org/es/) • [Français](https://www.rosariosis.org/fr/)
+Each increment is a git branch. To roll back, check out the previous branch
+(`git checkout increment-2`, etc.) and restore the database snapshot
+taken before the increment; no schema change was made, so derived
+data reconciles by counts/checksums (see increment reports in
+`docs/`).
 
+## Documentation
 
-Screenshots
------------
+Evidence reports are in `docs/` (system selection, evaluation,
+recovery, core freeze, characterization, baseline metrics, Delta
+design, increment reports, verification, economics, final report,
+handover). Decisions: `DECISIONS.md`. Effort: `EFFORT_LOG.md`.
+AI assistance disclosure: `AI_USE_LOG.md`.
 
-![Calendars](https://www.rosariosis.org/wp-content/uploads/2026/01/rosariosis_calendar_en_2026.webp)
+## Attribution and licence
 
-![Student Info](https://www.rosariosis.org/wp-content/uploads/2026/01/rosariosis_students_en_2026.webp)
-
-![Student Schedule](https://www.rosariosis.org/wp-content/uploads/2026/01/rosariosis_scheduling_en_2026.webp)
-
-![Gradebook](https://www.rosariosis.org/wp-content/uploads/2026/01/rosariosis_grades_en_2026.webp)
-
-![Take Attendance](https://www.rosariosis.org/wp-content/uploads/2026/01/rosariosis_attendance_en_2026.webp)
-
-![Discipline](https://www.rosariosis.org/wp-content/uploads/2026/01/rosariosis_discipline_en_2026.webp)
-
-![Fees](https://www.rosariosis.org/wp-content/uploads/2026/01/rosariosis_student_billing_en_2026.webp)
-
-
-About
------
-
-RosarioSIS has been designed to address the most important needs of administrators,
-teachers, support staff, parents, students, and clerical personnel. However, it
-also adds many components not typically found in Student Information Systems.
-Consider the following:
-
-* Student screens that include all the critical information necessary for
-	reports and decision-making can be accessed with a point and click.
-	Several customizable features are also included that allow you to gather
-	data important to your school or district.
-
-* Employee screens that not only provide quick access to demographic
-	information, but also assign email addresses, admittance to the system,
-	passwords, and more.
-
-* Students can be searched by not only gender, ethnicity, grade level, etc.,
-	but also by their schedule, activities, absences, eligibility, grades,
-	GPA, and class rank, where appropriate.
-
-* A comprehensive grade book that allows teachers to establish grade ranges,
-	weight assignments, track assignments, and issue quarterly and semester
-	grades as well as progress reports. Report card and transcripts are also
-	available.  Furthermore, report cards and transcripts can be configured
-	to display grades for any or all of your schools marking periods on
-	the fly.
-
-* Attendance can be taken electronically by teachers and submitted to the
-	office almost instantly. Also, office staff can modify attendance
-	reports based on information not available at the time roll was taken.
-	The attendance component further provides report capabilities to
-	identify average daily attendance, to provide daily attendance
-	summaries, and to track attendance each day.
-
-* Middle grade and high school educators will appreciate the eligibility
-	feature of RosarioSIS. No longer will paper or spreadsheets have to be used
-	to report what students are eligible for athletic or academic
-	activities; instead, the grade book will determine electronically if a
-	student is passing or not. The teacher then merely verifies the
-	information and sends it through the system.
-
-* Scheduler in RosarioSIS allows the scheduling of entire classes or groups as
-	well as the scheduling of a single student. Revisions to a students
-	schedule can be performed quickly.  Scheduling based on a students
-	requests is extremely efficient.  Running the scheduler on an entire
-	high school takes minutes instead of hours.  So, the scheduler can be
-	run several times a day allowing you to scheduler more thoroughly.
-	Also, each time you save a students requests, the scheduler is run
-	under test mode for the student allowing you to resolve conflicts as
-	you have the student in front of you.
-
-* Courses can be added easily to include weights, instructional assignments,
-	and periods. As well, you can determine if each course requires
-	attendance, affects the honor roll and class rank, and/or has any
-	restrictions. Of course, scheduling reports can be generated through
-	this application also.
-
-* A calendar is included that details events, activities and student
-	assignments.
-
-* A school set-up screen is used to establish marking periods, the grade
-	levels in the building, and the number of periods scheduled each day.
-	School demographic information (e.g., name, address, phone numbers,
-	etc.) is entered on this same screen.  Your schools can have any number
-	of marking periods in three tiers.  For instance, a school could use the
-	conventional two semesters, four quarters, four progress periods model,
-	or a school could establish its only system of marking periods with 3
-	semesters, 18 quarters, and 36 progress periods.  Everything is
-	completely customizable.
-
-* Keep track of student billing by easily assigning fees and their corresponding
-	payments. As well, you can consult balances, daily transactions and print
-	statements.
-
-* A full set of [additional modules and plugins](https://www.rosariosis.org/add-ons/) to expand the possibilities
-	of your school and staff in terms of communication, additional reports,
-	data import and integrations with other solutions.
-
-You will find RosarioSIS to be a full-featured Student Information System that
-facilitates your decision-making, provides data necessary for reports to the
-federal or state governments as well as local boards, and affords convenient
-access to all of the stakeholders in your building or district. And, because it
-is web-based, the system can be logged into from any Internet connection.
+RosarioSIS is © its upstream authors
+(https://github.com/francoisjacquet/rosariosis) and is licensed under
+the GNU General Public License v2.0; see `LICENSE` and `COPYRIGHT`.
+The upstream README is preserved as `README.upstream.md`. This
+repository is a student re-engineering exercise based on upstream
+commit `5eb503245dc40c680c079457bdd7dbf2f4639718`; it contains no
+real student data and no credentials.

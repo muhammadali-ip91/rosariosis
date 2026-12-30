@@ -1,0 +1,703 @@
+{
+    "version": 1,
+    "captured_from": "untouched RosarioSIS code; see Characterization_Baseline_Run.md",
+    "seed_counts": {
+        "objects": {
+            "tables_count": 95,
+            "views_count": 4,
+            "triggers_count": 3,
+            "routines_count": 6
+        },
+        "rows": {
+            "schools": 1,
+            "school_marking_periods": 7,
+            "school_periods": 11,
+            "school_gradelevels": 9,
+            "attendance_calendars": 1,
+            "attendance_calendar": 260,
+            "attendance_codes": 5,
+            "staff": 4,
+            "students": 13,
+            "student_enrollment": 12,
+            "course_subjects": 6,
+            "courses": 7,
+            "course_periods": 8,
+            "course_period_school_periods": 8,
+            "schedule": 19,
+            "schedule_requests": 2,
+            "attendance_period": 12,
+            "attendance_day": 6,
+            "gradebook_assignment_types": 8,
+            "gradebook_assignments": 10,
+            "gradebook_grades": 29,
+            "report_card_grade_scales": 1,
+            "report_card_grades": 15,
+            "student_report_card_grades": 4,
+            "eligibility": 1,
+            "eligibility_activities": 3,
+            "student_eligibility_activities": 2,
+            "students_join_users": 2,
+            "program_user_config": 6
+        }
+    },
+    "scenarios": {
+        "CT-01": {
+            "title": "Enrol student; overlapping enrolment refused",
+            "kind": "real function: SaveEnrollment()",
+            "output": {
+                "first_errors": [],
+                "enrolment_after_first": [
+                    {
+                        "syear": 2026,
+                        "school_id": 1,
+                        "grade_id": 7,
+                        "start_date": "2026-06-15",
+                        "end_date": null,
+                        "calendar_id": 1
+                    }
+                ],
+                "overlap_errors": [
+                    "The student is already enrolled on that date, and cannot be enrolled a second time on the date you specified. Please fix, and try enrolling the student again."
+                ],
+                "enrolment_count_after_overlap": 1
+            }
+        },
+        "CT-02": {
+            "title": "Schedule enrolled student into course section; seat count moves",
+            "kind": "real page script: Scheduling/Schedule.php + calcSeats0()",
+            "output": {
+                "seats_before": {
+                    "filled_seats": 10,
+                    "total_seats": 30
+                },
+                "page_warnings": {
+                    "This section is already full.": false,
+                    "This student is already scheduled into this course.": false,
+                    "There is already a course scheduled in that period.": false,
+                    "There is a conflict.": false
+                },
+                "schedule_row": {
+                    "course_id": 4001,
+                    "course_period_id": 5001,
+                    "mp": "QTR",
+                    "marking_period_id": 4,
+                    "start_date": "2026-09-10",
+                    "end_date": null
+                },
+                "seats_after": {
+                    "filled_seats": 11,
+                    "total_seats": 30
+                }
+            }
+        },
+        "CT-03": {
+            "title": "Scheduling conflict/full/duplicate warnings and confirmation behaviour",
+            "kind": "real page script: Scheduling/Schedule.php (Prompt confirm path)",
+            "output": {
+                "period_conflict_no_confirm": {
+                    "This section is already full.": false,
+                    "This student is already scheduled into this course.": false,
+                    "There is already a course scheduled in that period.": true,
+                    "There is a conflict.": true
+                },
+                "period_conflict_inserted_without_confirm": 0,
+                "period_conflict_confirm": {
+                    "This section is already full.": false,
+                    "This student is already scheduled into this course.": false,
+                    "There is already a course scheduled in that period.": false,
+                    "There is a conflict.": false
+                },
+                "period_conflict_inserted_with_confirm": 1,
+                "duplicate_course_no_confirm": {
+                    "This section is already full.": false,
+                    "This student is already scheduled into this course.": true,
+                    "There is already a course scheduled in that period.": false,
+                    "There is a conflict.": true
+                },
+                "duplicate_course_inserted": 0,
+                "exact_duplicate": {
+                    "This section is already full.": false,
+                    "This student is already scheduled into this course.": true,
+                    "There is already a course scheduled in that period.": true,
+                    "There is a conflict.": false
+                },
+                "exact_duplicate_rows": 1,
+                "full_section_no_confirm": {
+                    "This section is already full.": true,
+                    "This student is already scheduled into this course.": false,
+                    "There is already a course scheduled in that period.": false,
+                    "There is a conflict.": true
+                },
+                "full_section_inserted_without_confirm": 0,
+                "full_section_confirm": {
+                    "This section is already full.": false,
+                    "This student is already scheduled into this course.": false,
+                    "There is already a course scheduled in that period.": false,
+                    "There is a conflict.": false
+                },
+                "full_section_inserted_with_confirm": 1
+            }
+        },
+        "CT-04": {
+            "title": "Mixed present/absent/tardy/half-day attendance -> daily state",
+            "kind": "real function: UpdateAttendanceDaily()",
+            "output": {
+                "daily_rows": [
+                    {
+                        "student_id": 1006,
+                        "school_date": "2026-09-10",
+                        "minutes_present": 150,
+                        "state_value": 1,
+                        "marking_period_id": 4
+                    },
+                    {
+                        "student_id": 1006,
+                        "school_date": "2026-09-11",
+                        "minutes_present": 100,
+                        "state_value": 0.5,
+                        "marking_period_id": 4
+                    },
+                    {
+                        "student_id": 1007,
+                        "school_date": "2026-09-10",
+                        "minutes_present": 125,
+                        "state_value": 0.5,
+                        "marking_period_id": 4
+                    },
+                    {
+                        "student_id": 1007,
+                        "school_date": "2026-09-11",
+                        "minutes_present": 0,
+                        "state_value": 0,
+                        "marking_period_id": 4
+                    }
+                ]
+            }
+        },
+        "CT-05": {
+            "title": "Average daily attendance summary over a pinned window",
+            "kind": "real page script: Attendance/Percent.php + DB state check",
+            "output": {
+                "page": {
+                    "rendered_average_daily_attendance": true,
+                    "percentages": [
+                        "92.31%",
+                        "92.31%"
+                    ],
+                    "summary_excerpt": "grade level was found. Search Grade Level Students Days Possible Present Absent ADA Average Attendance Average Absent 6th 13 5 60 5.0 92.31% 12 1 Total 13 5 60 5 92.31% 12 1"
+                },
+                "seeded_student_state_totals": [
+                    {
+                        "student_id": 1006,
+                        "days_recorded": 5,
+                        "present_days": 3,
+                        "absent_days": 2
+                    },
+                    {
+                        "student_id": 1007,
+                        "days_recorded": 5,
+                        "present_days": 2,
+                        "absent_days": 3
+                    }
+                ]
+            }
+        },
+        "CT-06": {
+            "title": "Gradebook totals: unweighted, weighted, excused/extra-credit, ungraded",
+            "kind": "real function: FinalGradesQtrOrProCalculate()",
+            "output": {
+                "algebra_unweighted": {
+                    "1001": {
+                        "grade_percent": 96.4,
+                        "grade_letter": "A",
+                        "report_card_grade_id": 2
+                    },
+                    "1002": {
+                        "grade_percent": 61.8,
+                        "grade_letter": "D-",
+                        "report_card_grade_id": 12
+                    },
+                    "1003": {
+                        "grade_percent": 29.1,
+                        "grade_letter": "F",
+                        "report_card_grade_id": 13
+                    },
+                    "1004": {
+                        "grade_percent": null,
+                        "grade_letter": "N/A",
+                        "report_card_grade_id": 15
+                    }
+                },
+                "chemistry_category_and_assignment_weighted": {
+                    "1011": {
+                        "grade_percent": 89.3,
+                        "grade_letter": "B+",
+                        "report_card_grade_id": 4
+                    }
+                },
+                "advisory_ungraded_course_period": []
+            }
+        },
+        "CT-07": {
+            "title": "Final grades saved across courses; GPA/class average/rank; credit boundary",
+            "kind": "real functions: FinalGradesQtrOrProCalculate(), FinalGradesSave(), GetClassAveragePercent(), GetClassRank(), GetGpaOrTotalRow()",
+            "output": {
+                "aisha_saved_final_grades": [
+                    {
+                        "course_period_id": 5001,
+                        "course_title": "Algebra I",
+                        "grade_percent": 96.4,
+                        "grade_letter": "A",
+                        "weighted_gp": 4,
+                        "gp_scale": 4,
+                        "credit_attempted": 1,
+                        "credit_earned": 1
+                    },
+                    {
+                        "course_period_id": 5002,
+                        "course_title": "Biology",
+                        "grade_percent": 88.3,
+                        "grade_letter": "B+",
+                        "weighted_gp": 3.5,
+                        "gp_scale": 4,
+                        "credit_attempted": 1,
+                        "credit_earned": 1
+                    },
+                    {
+                        "course_period_id": 5003,
+                        "course_title": "English 9",
+                        "grade_percent": 90,
+                        "grade_letter": "A-",
+                        "weighted_gp": 3.75,
+                        "gp_scale": 4,
+                        "credit_attempted": 1,
+                        "credit_earned": 1
+                    }
+                ],
+                "credit_boundary_saved": [
+                    {
+                        "student_id": 1001,
+                        "grade_percent": 96.4,
+                        "grade_letter": "A",
+                        "weighted_gp": 4,
+                        "credit_attempted": 1,
+                        "credit_earned": 1
+                    },
+                    {
+                        "student_id": 1002,
+                        "grade_percent": 61.8,
+                        "grade_letter": "D-",
+                        "weighted_gp": 0.75,
+                        "credit_attempted": 1,
+                        "credit_earned": 0
+                    },
+                    {
+                        "student_id": 1003,
+                        "grade_percent": 29.1,
+                        "grade_letter": "F",
+                        "weighted_gp": 0,
+                        "credit_attempted": 1,
+                        "credit_earned": 0
+                    },
+                    {
+                        "student_id": 1004,
+                        "grade_percent": null,
+                        "grade_letter": "N/A",
+                        "weighted_gp": null,
+                        "credit_attempted": 1,
+                        "credit_earned": 0
+                    }
+                ],
+                "algebra_class_metrics_for_aisha": {
+                    "class_average_percent": 76.4667,
+                    "class_average": "C 76.5%",
+                    "class_rank": "1 / 10",
+                    "gpa_row": "3.75 /4"
+                }
+            }
+        },
+        "CT-08": {
+            "title": "Report-card data rows and absence lines for a student",
+            "kind": "DB state + real functions: GetMPAbsences(), GetYTDAbsences() (full PDF generation not exercised)",
+            "output": {
+                "aisha_report_card_rows_q1": [
+                    {
+                        "course_title": "Algebra I",
+                        "grade_percent": 96.4,
+                        "grade_letter": "A",
+                        "weighted_gp": 4,
+                        "credit_attempted": 1,
+                        "credit_earned": 1,
+                        "class_rank": "Y"
+                    },
+                    {
+                        "course_title": "Biology",
+                        "grade_percent": 88.3,
+                        "grade_letter": "B+",
+                        "weighted_gp": 3.5,
+                        "credit_attempted": 1,
+                        "credit_earned": 1,
+                        "class_rank": "Y"
+                    },
+                    {
+                        "course_title": "English 9",
+                        "grade_percent": 90,
+                        "grade_letter": "A-",
+                        "weighted_gp": 3.75,
+                        "credit_attempted": 1,
+                        "credit_earned": 1,
+                        "class_rank": "Y"
+                    }
+                ],
+                "absence_lines": {
+                    "1006": {
+                        "mp": "Daily Absences in Quarter 1: 2.0",
+                        "ytd": "Daily Absences this year: 2.0"
+                    },
+                    "1007": {
+                        "mp": "Daily Absences in Quarter 1: 3.0",
+                        "ytd": "Daily Absences this year: 3.0"
+                    }
+                }
+            }
+        },
+        "CT-09": {
+            "title": "Eligibility from gradebook: passing student",
+            "kind": "real page script: Eligibility/EnterEligibility.php?modfunc=gradebook",
+            "output": {
+                "page": {
+                    "rendered": true,
+                    "entry_window_error": false
+                },
+                "codes": {
+                    "1001": "PASSING"
+                },
+                "activity_memberships": [
+                    {
+                        "student_id": 1001,
+                        "title": "Chess Team"
+                    },
+                    {
+                        "student_id": 1002,
+                        "title": "Boy's Basketball"
+                    }
+                ]
+            }
+        },
+        "CT-10": {
+            "title": "Eligibility boundaries: borderline, failing, incomplete",
+            "kind": "DB state after real EnterEligibility gradebook run in CT-09",
+            "output": {
+                "codes": {
+                    "1002": "BORDERLINE",
+                    "1003": "FAILING",
+                    "1004": "INCOMPLETE"
+                }
+            }
+        },
+        "CT-11": {
+            "title": "Grade change flips eligibility from failing to passing",
+            "kind": "real page script: Eligibility/EnterEligibility.php?modfunc=gradebook after grade update",
+            "output": {
+                "code_before": {
+                    "1003": "FAILING"
+                },
+                "page": {
+                    "rendered": true,
+                    "entry_window_error": false
+                },
+                "code_after": {
+                    "1003": "PASSING"
+                },
+                "recalculated_final_grade": {
+                    "1003": {
+                        "grade_percent": 88.2,
+                        "grade_letter": "B+",
+                        "report_card_grade_id": 4
+                    }
+                }
+            }
+        },
+        "CT-12": {
+            "title": "Full/half-day absences flow into report-card absence count",
+            "kind": "real functions: GetMPAbsences(), GetYTDAbsences() over attendance_day state",
+            "output": {
+                "daily_state_values": [
+                    {
+                        "student_id": 1006,
+                        "school_date": "2026-09-07",
+                        "state_value": 1
+                    },
+                    {
+                        "student_id": 1006,
+                        "school_date": "2026-09-08",
+                        "state_value": 0.5
+                    },
+                    {
+                        "student_id": 1006,
+                        "school_date": "2026-09-09",
+                        "state_value": 0
+                    },
+                    {
+                        "student_id": 1006,
+                        "school_date": "2026-09-10",
+                        "state_value": 1
+                    },
+                    {
+                        "student_id": 1006,
+                        "school_date": "2026-09-11",
+                        "state_value": 0.5
+                    },
+                    {
+                        "student_id": 1007,
+                        "school_date": "2026-09-07",
+                        "state_value": 0.5
+                    },
+                    {
+                        "student_id": 1007,
+                        "school_date": "2026-09-08",
+                        "state_value": 0
+                    },
+                    {
+                        "student_id": 1007,
+                        "school_date": "2026-09-09",
+                        "state_value": 1
+                    },
+                    {
+                        "student_id": 1007,
+                        "school_date": "2026-09-10",
+                        "state_value": 0.5
+                    },
+                    {
+                        "student_id": 1007,
+                        "school_date": "2026-09-11",
+                        "state_value": 0
+                    }
+                ],
+                "absence_lines": {
+                    "1006": {
+                        "mp": "Daily Absences in Quarter 1: 2.0",
+                        "ytd": "Daily Absences this year: 2.0"
+                    },
+                    "1007": {
+                        "mp": "Daily Absences in Quarter 1: 3.0",
+                        "ytd": "Daily Absences this year: 3.0"
+                    }
+                },
+                "eligibility_codes_unchanged_by_attendance_alone": {
+                    "1006": "PASSING",
+                    "1007": "PASSING"
+                }
+            }
+        },
+        "CT-13": {
+            "title": "Marking-period scoping: semester grade from weighted quarters, N/A quarter skipped",
+            "kind": "real function: FinalGradesSemOrFYCalculate() + FinalGradesSave()",
+            "output": {
+                "calculated_semester": {
+                    "1011": {
+                        "grade_percent": 89.1,
+                        "grade_letter": "B+",
+                        "report_card_grade_id": 4
+                    },
+                    "1012": {
+                        "grade_percent": 88.2,
+                        "grade_letter": "B+",
+                        "report_card_grade_id": 4
+                    }
+                },
+                "warnings": [],
+                "saved_semester_rows": [
+                    {
+                        "student_id": 1011,
+                        "grade_percent": 89.1,
+                        "grade_letter": "B+",
+                        "weighted_gp": 3.5,
+                        "credit_attempted": 1,
+                        "credit_earned": 1
+                    },
+                    {
+                        "student_id": 1012,
+                        "grade_percent": 88.2,
+                        "grade_letter": "B+",
+                        "weighted_gp": 3.5,
+                        "credit_attempted": 1,
+                        "credit_earned": 1
+                    }
+                ],
+                "quarter_rows_still_scoped": [
+                    {
+                        "student_id": 1011,
+                        "marking_period_id": 4,
+                        "grade_percent": 89.1,
+                        "grade_letter": "B+"
+                    },
+                    {
+                        "student_id": 1011,
+                        "marking_period_id": 5,
+                        "grade_percent": null,
+                        "grade_letter": "N/A"
+                    },
+                    {
+                        "student_id": 1012,
+                        "marking_period_id": 4,
+                        "grade_percent": 85.5,
+                        "grade_letter": "B"
+                    },
+                    {
+                        "student_id": 1012,
+                        "marking_period_id": 5,
+                        "grade_percent": 90,
+                        "grade_letter": "A-"
+                    }
+                ]
+            }
+        },
+        "CT-14": {
+            "title": "Role visibility/access and test-account login verification",
+            "kind": "real functions: AllowUse(), AllowEdit(), User(); password_verify() against seeded hashes",
+            "output": {
+                "admin": {
+                    "profile": "admin",
+                    "profile_id": 1,
+                    "access": {
+                        "Students/Student.php": {
+                            "can_use": true,
+                            "can_edit": true
+                        },
+                        "Scheduling/Schedule.php": {
+                            "can_use": true,
+                            "can_edit": true
+                        },
+                        "Attendance/TakeAttendance.php": {
+                            "can_use": false,
+                            "can_edit": false
+                        },
+                        "Grades/InputFinalGrades.php": {
+                            "can_use": false,
+                            "can_edit": false
+                        },
+                        "Grades/ReportCards.php": {
+                            "can_use": true,
+                            "can_edit": true
+                        },
+                        "Eligibility/EnterEligibility.php": {
+                            "can_use": false,
+                            "can_edit": false
+                        },
+                        "Eligibility/Student.php": {
+                            "can_use": true,
+                            "can_edit": true
+                        }
+                    }
+                },
+                "teacher": {
+                    "profile": "teacher",
+                    "profile_id": 2,
+                    "access": {
+                        "Students/Student.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Scheduling/Schedule.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Attendance/TakeAttendance.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Grades/InputFinalGrades.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Grades/ReportCards.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Eligibility/EnterEligibility.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Eligibility/Student.php": {
+                            "can_use": false,
+                            "can_edit": false
+                        }
+                    }
+                },
+                "parent": {
+                    "profile": "parent",
+                    "profile_id": 3,
+                    "access": {
+                        "Students/Student.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Scheduling/Schedule.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Attendance/TakeAttendance.php": {
+                            "can_use": false,
+                            "can_edit": false
+                        },
+                        "Grades/InputFinalGrades.php": {
+                            "can_use": false,
+                            "can_edit": false
+                        },
+                        "Grades/ReportCards.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Eligibility/EnterEligibility.php": {
+                            "can_use": false,
+                            "can_edit": false
+                        },
+                        "Eligibility/Student.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        }
+                    }
+                },
+                "student": {
+                    "profile": "student",
+                    "profile_id": 0,
+                    "access": {
+                        "Students/Student.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Scheduling/Schedule.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Attendance/TakeAttendance.php": {
+                            "can_use": false,
+                            "can_edit": false
+                        },
+                        "Grades/InputFinalGrades.php": {
+                            "can_use": false,
+                            "can_edit": false
+                        },
+                        "Grades/ReportCards.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        },
+                        "Eligibility/EnterEligibility.php": {
+                            "can_use": false,
+                            "can_edit": false
+                        },
+                        "Eligibility/Student.php": {
+                            "can_use": true,
+                            "can_edit": false
+                        }
+                    }
+                },
+                "login": {
+                    "admin_password_verifies": true,
+                    "student_password_verifies": true
+                }
+            }
+        }
+    }
+}
