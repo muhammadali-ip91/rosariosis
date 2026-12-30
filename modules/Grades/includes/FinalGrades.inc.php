@@ -254,6 +254,8 @@ function FinalGradesQtrOrProCalculate( $cp_id, $mp_id, $assignment_type_id = 0 )
 	// letter-grade lookup and the return shape.
 	$gradebook_calculator = new RosarioSIS\Core\GradebookPointsCalculator();
 
+	$final_grade_calculator = new RosarioSIS\Core\FinalGradeCalculator();
+
 	$gradebook_config_obj = new RosarioSIS\Core\GradebookConfig(
 		! empty( $gradebook_config['WEIGHT'] ),
 		! empty( $gradebook_config['WEIGHT_ASSIGNMENTS'] )
@@ -268,24 +270,14 @@ function FinalGradesQtrOrProCalculate( $cp_id, $mp_id, $assignment_type_id = 0 )
 			$gradebook_config_obj
 		)->ratio;
 
-		if ( ! is_null( $total ) )
-		{
-			if ( $total > 9.999 )
-			{
-				// Fix SQL error when percent grade > 999.9
-				$total = '9.999';
-			}
-			elseif ( $total < 0 )
-			{
-				$total = '0';
-			}
-		}
+		// Clamp to storage range (percent grade over 999.9 would error in SQL).
+		$total = $final_grade_calculator->clampRatio( $total );
 
 		$import_RET[$student_id] = [
 			1 => [
 				'REPORT_CARD_GRADE_ID' => _makeLetterGrade( $total, $cp_id, 0, 'ID' ),
 				'GRADE_LETTER' => _makeLetterGrade( $total, $cp_id, 0, 'TITLE' ),
-				'GRADE_PERCENT' => is_null( $total ) ? null : round( $total * 100, 1 ),
+				'GRADE_PERCENT' => $final_grade_calculator->toPercent( $total ),
 			],
 		];
 	}
@@ -304,7 +296,9 @@ function FinalGradesQtrOrProCalculate( $cp_id, $mp_id, $assignment_type_id = 0 )
  * @since 12.2.3 Fix SQL error when percent grade > 999.9
  * @since 12.3 Save null percent: N/A final grade
  *
- * @global $warning Warning: Add "Final Grading Percentages are not configured."
+ * Sets $warning['config_percent'] when Final Grading Percentages are
+ * not configured (page warning surface; the calculation itself is
+ * delegated to RosarioSIS\Core\FinalGradeCalculator).
  *
  * @param int    $cp_id Course Period ID.
  * @param int    $mp_id Marking Period ID.
@@ -314,8 +308,6 @@ function FinalGradesQtrOrProCalculate( $cp_id, $mp_id, $assignment_type_id = 0 )
  */
 function FinalGradesSemOrFYCalculate( $cp_id, $mp_id, $mode = 'continue' )
 {
-	global $warning;
-
 	$mp = GetMP( $mp_id, 'MP' );
 
 	if ( ! $cp_id
@@ -385,70 +377,56 @@ function FinalGradesSemOrFYCalculate( $cp_id, $mp_id, $mode = 'continue' )
 
 	$import_RET = [];
 
+	// Semester aggregation lives in the final grade calculator service.
+	// This function keeps the SQL, the configuration read, the warning
+	// surface and the letter-grade lookup.
+	$final_grade_calculator = new RosarioSIS\Core\FinalGradeCalculator();
+
 	foreach ( (array) $percents_RET as $student_id => $percents )
 	{
-		$total_percent = 0;
+		$child_percents = [];
 
-		/**
-		 * N/A for all children Marking Periods case
-		 *
-		 * @since 12.3 Save null percent: N/A final grade
-		 */
-		$total = null;
+		$final_percents = [];
 
 		foreach ( (array) $percents as $percent )
 		{
-			if ( ! isset( $gradebook_config[$prefix . $percent['MARKING_PERIOD_ID']] ) )
+			$child_percents[ $percent['MARKING_PERIOD_ID'] ] = $percent['GRADE_PERCENT'];
+
+			if ( isset( $gradebook_config[ $prefix . $percent['MARKING_PERIOD_ID'] ] ) )
 			{
-				// @since 11.5 Add "Final Grading Percentages are not configured." warning
-				$warning['config_percent'] = _( 'Final Grading Percentages are not configured.' );
+				$final_percents[ $percent['MARKING_PERIOD_ID'] ] =
+					$gradebook_config[ $prefix . $percent['MARKING_PERIOD_ID'] ];
+			}
+		}
 
-				if ( AllowUse( 'Grades/Configuration.php' ) )
-				{
-					$warning['config_percent'] .= ' <a href="Modules.php?modname=Grades/Configuration.php">' .
-						_( 'Configuration' ) . '</a>';
-				}
+		$result = $final_grade_calculator->semesterRatio( $child_percents, $final_percents );
 
-				if ( $mode === 'fail' )
-				{
-					return [];
-				}
+		if ( ! $result->percentagesConfigured )
+		{
+			// @since 11.5 Add "Final Grading Percentages are not configured." warning
+			$GLOBALS['warning']['config_percent'] = _( 'Final Grading Percentages are not configured.' );
+
+			if ( AllowUse( 'Grades/Configuration.php' ) )
+			{
+				$GLOBALS['warning']['config_percent'] .= ' <a href="Modules.php?modname=Grades/Configuration.php">' .
+					_( 'Configuration' ) . '</a>';
 			}
 
-			if ( is_null( $percent['GRADE_PERCENT'] ) )
+			if ( $mode === 'fail' )
 			{
-				// N/A final grade
-				continue;
+				return [];
 			}
-
-			$total += $percent['GRADE_PERCENT'] *
-				issetVal( $gradebook_config[$prefix . $percent['MARKING_PERIOD_ID']] );
-
-			$total_percent += $gradebook_config[$prefix . $percent['MARKING_PERIOD_ID']];
 		}
 
-		if ( $total_percent != 0 )
-		{
-			$total /= $total_percent;
-
-			$total /= 100;
-		}
-
-		if ( $total > 9.999 )
-		{
-			// Fix SQL error when percent grade > 999.9
-			$total = '9.999';
-		}
-		elseif ( $total < 0 )
-		{
-			$total = '0';
-		}
+		// Clamp to storage range (percent grade over 999.9 would error in SQL).
+		// Null ratio: N/A for all children Marking Periods case.
+		$total = $final_grade_calculator->clampRatio( $result->ratio );
 
 		$import_RET[$student_id] = [
 			1 => [
 				'REPORT_CARD_GRADE_ID' => _makeLetterGrade( $total, $cp_id, 0, 'ID' ),
 				'GRADE_LETTER' => _makeLetterGrade( $total, $cp_id, 0, 'TITLE' ),
-				'GRADE_PERCENT' => is_null( $total ) ? null : round( $total * 100, 1 ),
+				'GRADE_PERCENT' => $final_grade_calculator->toPercent( $total ),
 			],
 		];
 	}
@@ -651,6 +629,11 @@ function FinalGradesSave( $cp_id, $mp_id, $final_grades )
 		return false;
 	}
 
+	// Credit and weighted GP precision decisions live in the credit
+	// policy service. This function keeps the SQL, the database
+	// credit() call and the upsert.
+	$credit_policy = new RosarioSIS\Core\CreditPolicy();
+
 	foreach ( (array) $final_grades as $student_id => $final_grade )
 	{
 		if ( empty( $final_grade[1]['REPORT_CARD_GRADE_ID'] )
@@ -666,13 +649,13 @@ function FinalGradesSave( $cp_id, $mp_id, $final_grades )
 		$scale = $grades_RET[$grade][1]['GP_SCALE'];
 		$gp_passing = $grades_RET[$grade][1]['GP_PASSING_VALUE'];
 
-		if ( GetMP( $mp_id, 'MP' ) === 'FY'
-			&& $cp['MP'] !== 'FY'
-			&& ! is_null( $weighted ) )
-		{
-			// Add precision to year weighted GPA if not year course period.
-			$weighted = $final_grade[1]['GRADE_PERCENT'] / 100 * $scale;
-		}
+		$weighted = $credit_policy->adjustedWeightedGp(
+			$weighted,
+			$final_grade[1]['GRADE_PERCENT'],
+			$scale,
+			GetMP( $mp_id, 'MP' ) === 'FY',
+			$cp['MP'] === 'FY'
+		);
 
 		$columns = [
 			'REPORT_CARD_GRADE_ID' => $grade,
@@ -685,7 +668,7 @@ function FinalGradesSave( $cp_id, $mp_id, $final_grades )
 			'CLASS_RANK' => $course_RET[1]['CLASS_RANK'],
 			'CREDIT_HOURS' => $course_RET[1]['CREDIT_HOURS'],
 			'CREDIT_ATTEMPTED' => $course_RET[1]['CREDITS'],
-			'CREDIT_EARNED' => ( (float) $weighted && $weighted >= $gp_passing ? $course_RET[1]['CREDITS'] : '0' ),
+			'CREDIT_EARNED' => $credit_policy->creditEarned( $weighted, $gp_passing, $course_RET[1]['CREDITS'] ),
 		];
 
 		if ( isset( $final_grade[1]['COMMENT'] ) )
