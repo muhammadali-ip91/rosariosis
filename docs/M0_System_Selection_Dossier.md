@@ -116,7 +116,5 @@ are recorded in the E2 row above so the subset relationship is auditable.
   definition explicitly, or only the system choice — his email said the
   justification was sufficient to proceed; the core question was in the
   request, but read his exact reply again before claiming more.
-- Hamza's and Ubaid's registration numbers (B23F0001SE024,
-  B23F0241SE042) — confirm with them.
 - How M0 late submission is to be handed in (with M4 bundle or separate)
   and the department late policy.

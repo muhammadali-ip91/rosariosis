@@ -248,7 +248,7 @@ Priority order for future work:
 - Instructor answers: M0–M3 late policy, Surprise Change Request,
   selected-files core acceptance, submission format. Draft questions
   are prepared; Muhammad Ali to send from his university email.
-- Registration numbers, roles and 45-hour budget confirmation for
+- Roles and 45-hour budget confirmation for
   Hamza and Ubaid; actual effort logging by every member.
 - Demo-laptop setup and timed clean-checkout test; record versions
   and setup time; keep a backup laptop or database snapshot.

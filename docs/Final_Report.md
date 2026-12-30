@@ -15,17 +15,15 @@
 | Member | Registration number |
 |---|---|
 | Muhammad Ali | B23F0001SE004 |
-| Hamza Rafique Awan | [confirm] |
-| Ubaid Ullah Khan | [confirm] |
+| Hamza Rafique Awan | B23F0001SE024 |
+| Ubaid Ullah Khan | B23F0241SE042 |
 
 **Report date:** 30 December 2026
 
 **Final milestone window (M5):** 4–17 January 2027 (exact presentation/demo date to be confirmed)
 
-> Registration numbers for Hamza Rafique Awan and Ubaid Ullah Khan are
-> marked [confirm] because they had not been confirmed by the members
-> when this report was prepared. They must be replaced with the
-> confirmed numbers before submission.
+> Team registration numbers were confirmed by Muhammad Ali on
+> 30 December 2026.
 
 ---
 
@@ -143,7 +141,7 @@ hand over; Hamza Rafique Awan — WS2 Recover, WS5 Transform; Ubaid
 Ullah Khan — WS3 Safety net, WS6 Verify. Every member is expected to
 contribute to every workstream and to explain their own workstream in
 the viva. No contribution is fabricated in this report: where a
-member's role, registration number or GitHub account is unconfirmed,
+member's role or GitHub account is unconfirmed,
 it is marked as such.
 
 ### 1.3 AI assistance disclosure
@@ -974,22 +972,20 @@ Appendix A.
 
 ## Appendix C. Pending Items Before Submission
 
-1. Confirm Hamza Rafique Awan's and Ubaid Ullah Khan's registration
-   numbers and replace the [confirm] markers on the cover.
-2. Confirm roles, workstream ownership and the 45-hour-per-member
+1. Confirm roles, workstream ownership and the 45-hour-per-member
    budget with both members; log actual effort without retrospective
    fitting and explain any variance above 20%.
-3. Create the team repository from the members' real GitHub accounts;
+2. Create the team repository from the members' real GitHub accounts;
    import the unmodified baseline, commit each increment genuinely by
    author, obtain second-member review, and tag baseline,
    increment-1, increment-2, increment-3 and final-freeze.
-4. Obtain instructor answers on M0–M3 late policy, Surprise Change
+3. Obtain instructor answers on M0–M3 late policy, Surprise Change
    Request applicability and type, selected-files core acceptance and
    submission format; if an SCR is assigned, complete its impact
    analysis and thin slice before claiming it.
-5. Repeat installation, diagnostic, four role logins and the
+4. Repeat installation, diagnostic, four role logins and the
    characterization suite on the actual demo laptop; run the timed
    clean-checkout test against the 30-minute requirement and record
    versions and setup time in the README.
-6. Rehearse the 15-minute presentation and 10-minute live demo from a
+5. Rehearse the 15-minute presentation and 10-minute live demo from a
    clean checkout, with each member able to explain their workstream.

@@ -22,7 +22,7 @@ Instructor: Dr. Rashid Naseem, Fall 2026.
 | D-09 | 30 Dec 2026 | Defer `ReportCardsGenerate()` (806 lines) decomposition beyond the CCP increments | Finding: rendering-heavy, PDF path not characterized, highest regression risk. Objective: protect C1/C2 over cosmetic long-method reduction | Planned; recorded as largest residual problem |
 | D-10 | 30 Dec 2026 | Correct the eligibility model: automatic eligibility is gradebook/GPA-driven; attendance affects report-card absences only | Finding from code reading: `EnterEligibility.php` computes codes from gradebook points; no attendance-only eligibility flip exists. Earlier test-plan assumption withdrawn | Done; CT-09/CT-10/CT-12 corrected and characterized |
 | D-11 | 30 Dec 2026 | Produce M0–M3 evidence late with real dates; protect M4 (closes 3 Jan) and M5 (4–17 Jan); never backdate | Brief §4.7 honest evidence. Stakeholder need: examiners must be able to trust dates, logs and metrics | Ongoing; department late policy unconfirmed |
-| D-12 | 30 Dec 2026 | No fabricated teammate contributions: Hamza's and Ubaid's GitHub accounts are attached when provided, commits are authored by whoever did the work, roles/owners remain proposed until confirmed | Brief §4.7 individual contribution factor 0–1, meaningful commits per member. Muhammad Ali stated he and Muse will do the technical work and attach teammates' GitHub accounts | Ongoing; GitHub usernames, registration numbers and role agreement unconfirmed |
+| D-12 | 30 Dec 2026 | No fabricated teammate contributions: Hamza's and Ubaid's GitHub accounts are attached when provided, commits are authored by whoever did the work, roles/owners remain proposed until confirmed | Brief §4.7 individual contribution factor 0–1, meaningful commits per member. Muhammad Ali stated he and Muse will do the technical work and attach teammates' GitHub accounts | Ongoing; GitHub usernames and role agreement unconfirmed |
 | D-13 | 30 Dec 2026 | Services live in `classes/RosarioSIS/Core/` using the existing Warehouse autoloader; no new framework or Composer dependency | Finding: autoloader already maps `classes/<Namespace/Path>.php`; characterization harness loads Warehouse, so services are reachable in tests and pages alike. Objective: C7 reproducibility within 30 minutes | Planned with Increment 1 |
 | D-14 | 30 Dec 2026 | Accept forecast miss on M1 target T3 (core globals 35 → ≤28) rather than distorting increments to chase it | Finding: most core globals are ListOutput display callbacks (`$THIS_RET`, `$current_RET`), not calculation seams. Objective: C5 measurable quality with honest analysis of missed targets | Planned; reported in M4 verification |
 
@@ -33,7 +33,7 @@ Instructor: Dr. Rashid Naseem, Fall 2026.
   definition (system approval itself is confirmed).
 - Surprise Change Request type/content and whether it still applies
   (brief C8; was due Week 12, 7 Dec 2026). Not invented anywhere.
-- Hamza Rafique Awan's and Ubaid Ullah Khan's registration numbers,
+- Hamza Rafique Awan's and Ubaid Ullah Khan's
   roles/workstream ownership, GitHub usernames, repository owner and
   person-hour agreement.
 - Demo laptop owner and its PHP/MariaDB setup; clean-checkout

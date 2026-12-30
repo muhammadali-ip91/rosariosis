@@ -13,8 +13,8 @@ Eligibility. See `docs/Core_Scope_Freeze.md`.
 ## Team
 
 - Muhammad Ali — B23F0001SE004
-- Hamza Rafique Awan — registration number [confirm]
-- Ubaid Ullah Khan — registration number [confirm]
+- Hamza Rafique Awan — B23F0001SE024
+- Ubaid Ullah Khan — B23F0241SE042
 
 All commits so far are Muhammad Ali's. Hamza's and Ubaid's review
 commits are pending; no contribution is fabricated in their names.

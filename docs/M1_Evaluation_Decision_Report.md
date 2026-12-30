@@ -367,7 +367,7 @@ recovery package and characterization seed are complete.
   definition; approval to proceed with RosarioSIS is confirmed, but the
   separate core question was not answered in the approval email.
 - Surprise Change Request type/content and whether it still applies.
-- Hamza Rafique Awan's and Ubaid Ullah Khan's registration numbers,
-  roles, GitHub accounts and person-hour agreement.
+- Hamza Rafique Awan's and Ubaid Ullah Khan's roles, GitHub
+  accounts and person-hour agreement.
 - Demo laptop owner, installed PHP/MariaDB versions and offline run.
 - Exact M5 presentation/demo date inside 4–17 January 2027.

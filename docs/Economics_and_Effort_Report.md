@@ -49,7 +49,7 @@ What is known and evidenced:
   implementation and verification completed in one working session on
   30 Dec; review and tagging are outstanding.
 - No contribution is fabricated for Hamza Rafique Awan or Ubaid Ullah
-  Khan: their GitHub accounts, roles, registration numbers and
+  Khan: their GitHub accounts, roles and
   person-hour agreement are unconfirmed, and no commits exist yet in
   their names (Decision Log D-12).
 - AI assistance (Muse) was used for research measurement, drafting,

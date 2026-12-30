@@ -11,8 +11,8 @@ System approved 30 Dec 2026. Work period covered: 30 Dec 2026 –
 | Hamza Rafique Awan | B23F0001SE024 | Recovery & transformation engineer — **confirm karna hai** |
 | Ubaid Ullah Khan | B23F0241SE042 | Platform, data & verification engineer — **confirm karna hai** |
 
-Registration numbers for Hamza and Ubaid are carried from the approval
-email and must be confirmed with them (see end of file). Roles for Hamza
+Registration numbers for all three members were confirmed by
+Muhammad Ali on 30 December 2026. Roles for Hamza
 and Ubaid are proposed from their FYP strengths (Hamza: deep
 learning/grading logic; Ubaid: full-stack web/backend) and are marked
 "confirm karna hai" until the team agrees them in person.
@@ -118,8 +118,6 @@ cutover (C2).
 - Hamza's and Ubaid's roles and workstream ownership above — proposed,
   marked "confirm karna hai"; agree with them in person and update this
   charter with the agreed split before M0 submission.
-- Hamza's and Ubaid's registration numbers (B23F0001SE024,
-  B23F0241SE042).
 - Person-hour budget (45 h each / 135 h total): each member confirms it
   is realistic against their other courses and exams in this window.
 - Repository location/host (GitHub private vs university Git) and who
