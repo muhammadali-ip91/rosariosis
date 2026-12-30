@@ -402,14 +402,11 @@ if ( $_REQUEST['modfunc'] == 'choose_course' )
 
 		$mps = GetAllMP( $mp_RET[1]['MP'], $mp_RET[1]['MARKING_PERIOD_ID'] );
 
+		$filled_seats = 0;
+
 		if ( ! empty( $mp_RET[1]['TOTAL_SEATS'] ) )
 		{
-			$seats = calcSeats0( $mp_RET[1], $date );
-
-			if ( $seats != '' && $seats >= $mp_RET[1]['TOTAL_SEATS'] )
-			{
-				$warnings[] = _( 'This section is already full.' );
-			}
+			$filled_seats = (int) calcSeats0( $mp_RET[1], $date );
 		}
 
 		// the course being scheduled has start date of $date but no end date by default, and scheduled into the course marking period by default
@@ -421,9 +418,11 @@ if ( $_REQUEST['modfunc'] == 'choose_course' )
 			AND MARKING_PERIOD_ID IN (" . $mps . ")
 			AND (END_DATE IS NULL OR '" . $date . "'<=END_DATE)" );
 
-		if ( ! empty( $current_RET ) )
+		$same_course_period_ids = [];
+
+		foreach ( (array) $current_RET as $current )
 		{
-			$warnings[] = _( 'This student is already scheduled into this course.' );
+			$same_course_period_ids[] = $current['COURSE_PERIOD_ID'];
 		}
 
 		//FJ multiple school periods for a course period
@@ -437,33 +436,41 @@ if ( $_REQUEST['modfunc'] == 'choose_course' )
 		AND s.MARKING_PERIOD_ID IN (" . $mps . ")
 		AND (s.END_DATE IS NULL OR '" . $date . "'<=s.END_DATE)" );
 
-		$days_conflict = false;
+		$existing_period_days = [];
 
 		foreach ( (array) $period_RET as $existing )
 		{
-			if ( mb_strlen( $mp_RET[1]['DAYS'] ) + mb_strlen( $existing['DAYS'] ) > 7 )
-			{
-				$days_conflict = true;
-				break;
-			}
-
-			foreach ( _str_split( $mp_RET[1]['DAYS'] ) as $i )
-			{
-				if ( mb_strpos( $existing['DAYS'], $i ) !== false )
-				{
-					$days_conflict = true;
-					break 2;
-				}
-			}
+			$existing_period_days[] = $existing['DAYS'];
 		}
 
-		if ( $days_conflict )
+		// Decision (warnings + exact-duplicate refusal) is delegated;
+		// queries, seat counting, prompt and insert stay in this page.
+		$checker = new RosarioSIS\Core\ScheduleConflictChecker();
+
+		$decision = $checker->evaluate(
+			(int) $_REQUEST['course_period_id'],
+			issetVal( $mp_RET[1]['TOTAL_SEATS'] ),
+			$filled_seats,
+			$same_course_period_ids,
+			(string) issetVal( $mp_RET[1]['DAYS'] ),
+			$existing_period_days
+		);
+
+		$warning_messages = [
+			RosarioSIS\Core\ScheduleConflictChecker::WARNING_FULL =>
+				_( 'This section is already full.' ),
+			RosarioSIS\Core\ScheduleConflictChecker::WARNING_DUPLICATE_COURSE =>
+				_( 'This student is already scheduled into this course.' ),
+			RosarioSIS\Core\ScheduleConflictChecker::WARNING_PERIOD_CONFLICT =>
+				_( 'There is already a course scheduled in that period.' ),
+		];
+
+		foreach ( $decision->warnings as $warning_key )
 		{
-			$warnings[] = _( 'There is already a course scheduled in that period.' );
+			$warnings[] = $warning_messages[ $warning_key ];
 		}
 
-		if ( ! empty( $current_RET )
-			&& $current_RET[1]['COURSE_PERIOD_ID'] === $_REQUEST['course_period_id'] )
+		if ( $decision->refuseExactDuplicate )
 		{
 			// @since 11.3 Refuse to enroll student twice in the same course period
 			echo ErrorMessage( $warnings, 'error' );
@@ -760,20 +767,16 @@ function VerifySchedule( &$schedule )
 					// should not be enrolled in the same period on the same day
 
 					{
-						if ( mb_strlen( $schedule[$i]['DAYS'] ) + mb_strlen( $schedule[$j]['DAYS'] ) > 7 )
+						// Day-overlap rule lives in ScheduleConflictChecker,
+						// shared with the 'Add a Course' decision above.
+						$checker = new RosarioSIS\Core\ScheduleConflictChecker();
+
+						if ( $checker->daysConflict(
+							(string) $schedule[$i]['DAYS'],
+							(string) $schedule[$j]['DAYS']
+						) )
 						{
 							$conflicts[$i] = $conflicts[$j] = true;
-						}
-						else
-						{
-							foreach ( _str_split( $schedule[$i]['DAYS'] ) as $k )
-							{
-								if ( mb_strpos( $schedule[$j]['DAYS'], $k ) !== false )
-								{
-									$conflicts[$i] = $conflicts[$j] = true;
-									break;
-								}
-							}
 						}
 					}
 				}

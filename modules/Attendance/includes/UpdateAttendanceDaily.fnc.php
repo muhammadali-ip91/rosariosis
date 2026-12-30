@@ -22,21 +22,25 @@ function UpdateAttendanceDaily( $student_id, $date = '', $comment = false )
 		$date = DBDate();
 	}
 
-	$total_present = AttendanceDailyTotalMinutesPresent( $student_id, $date );
+	// Database type is explicit from here down; only this adapter
+	// boundary reads it from the global configuration.
+	$database_type = issetVal( $GLOBALS['DatabaseType'] );
+
+	$total_present = AttendanceDailyTotalMinutesPresent( $student_id, $date, $database_type );
 
 	if ( $total_present === false )
 	{
 		return;
 	}
 
-	$length = '0.0';
+	$calculator = new RosarioSIS\Core\AttendanceDailyCalculator();
 
-	$attendance_day_minutes = AttendanceDailyTotalMinutes( $student_id, $date );
+	$attendance_day_minutes = AttendanceDailyTotalMinutes( $student_id, $date, $database_type );
 
 	if ( Config( 'ATTENDANCE_FULL_DAY_MINUTES' ) )
 	{
 		// @since 7.2.4 Take in Account Calendar Day Minutes.
-		$attendance_day_minutes = DBGetOne( "SELECT MINUTES
+		$calendar_minutes = DBGetOne( "SELECT MINUTES
 			FROM attendance_calendar
 			WHERE SCHOOL_DATE='" . $date . "'
 			AND SCHOOL_ID='" . UserSchool() . "'
@@ -49,22 +53,17 @@ function UpdateAttendanceDaily( $student_id, $date = '', $comment = false )
 				AND ('" . $date . "' BETWEEN START_DATE AND END_DATE OR (END_DATE IS NULL AND '" . $date . "'>=START_DATE))
 				LIMIT 1)" );
 
-		if ( ! $attendance_day_minutes
-			|| $attendance_day_minutes === '999' )
-		{
-			// Calendar day Minutes is full day (999) or not set, use config.
-			$attendance_day_minutes = Config( 'ATTENDANCE_FULL_DAY_MINUTES' );
-		}
+		// Calendar day Minutes is full day (999) or not set, use config.
+		$attendance_day_minutes = $calculator->resolveDayMinutes(
+			$calendar_minutes,
+			Config( 'ATTENDANCE_FULL_DAY_MINUTES' )
+		);
 	}
 
-	if ( $total_present >= $attendance_day_minutes )
-	{
-		$length = '1.0';
-	}
-	elseif ( $total_present >= ( $attendance_day_minutes / 2 ) )
-	{
-		$length = '.5';
-	}
+	$length = $calculator->stateValue(
+		(float) $total_present,
+		(float) $attendance_day_minutes
+	);
 
 	$current_RET = DBGet( "SELECT MINUTES_PRESENT,STATE_VALUE,COMMENT
 		FROM attendance_day
@@ -122,14 +121,15 @@ function UpdateAttendanceDaily( $student_id, $date = '', $comment = false )
  * @since 11.2 Breaking Change: use AttendanceDailyTotalMinutesPresent() instead of AttendanceDailyTotalMinutes()
  * @since 11.2 Action hook, filter Total Minutes Present
  *
- * @param int    $student_id Student ID.
- * @param string $date       School Day.
+ * @param int         $student_id    Student ID.
+ * @param string      $date          School Day.
+ * @param string|null $database_type Database type, 'mysql' or 'postgresql' (optional).
  *
  * @return float|bool Total Minutes Present or false if School Periods Length sum is 0.
  */
-function AttendanceDailyTotalMinutesPresent( $student_id, $date )
+function AttendanceDailyTotalMinutesPresent( $student_id, $date, $database_type = null )
 {
-	$total_minutes = AttendanceDailyTotalMinutes( $student_id, $date );
+	$total_minutes = AttendanceDailyTotalMinutes( $student_id, $date, $database_type );
 
 	if ( $total_minutes == 0 )
 	{
@@ -149,7 +149,13 @@ function AttendanceDailyTotalMinutesPresent( $student_id, $date )
 
 	$total_half = DBGetOne( $total_sql . " AND ac.STATE_CODE='H'" );
 
-	$total_present = $total_minutes - $total_absent - ( $total_half * .5 );
+	$calculator = new RosarioSIS\Core\AttendanceDailyCalculator();
+
+	$total_present = $calculator->minutesPresent(
+		(float) $total_minutes,
+		(float) $total_absent,
+		(float) $total_half
+	);
 
 	/**
 	 * Action hook, filter Total Minutes Present
@@ -174,14 +180,15 @@ function AttendanceDailyTotalMinutesPresent( $student_id, $date )
  * @since 10.0 SQL use DAYOFWEEK() for MySQL or cast(extract(DOW)+1 AS int) for PostrgeSQL
  * @since 11.2 Breaking Change: use AttendanceDailyTotalMinutesPresent() instead of AttendanceDailyTotalMinutes()
  *
- * @param int    $student_id Student ID.
- * @param string $date       School Day.
+ * @param int         $student_id    Student ID.
+ * @param string      $date          School Day.
+ * @param string|null $database_type Database type, 'mysql' or 'postgresql' (optional).
  *
  * @return int Total Minutes.
  */
-function AttendanceDailyTotalMinutes( $student_id, $date )
+function AttendanceDailyTotalMinutes( $student_id, $date, $database_type = null )
 {
-	$total_sql = AttendanceDailyTotalMinutesSQL( $student_id, $date );
+	$total_sql = AttendanceDailyTotalMinutesSQL( $student_id, $date, $database_type );
 
 	$total_minutes = DBGetOne( $total_sql );
 
@@ -193,14 +200,21 @@ function AttendanceDailyTotalMinutes( $student_id, $date )
  *
  * @since 11.2
  *
- * @param int    $student_id     Student ID.
- * @param string $date_or_column School Day or Date column.
+ * @param int         $student_id     Student ID.
+ * @param string      $date_or_column School Day or Date column.
+ * @param string|null $database_type  Database type, 'mysql' or 'postgresql'.
+ *                                    Defaults to the global configuration
+ *                                    value for legacy callers.
  *
  * @return string Total Minutes SQL.
  */
-function AttendanceDailyTotalMinutesSQL( $student_id, $date_or_column )
+function AttendanceDailyTotalMinutesSQL( $student_id, $date_or_column, $database_type = null )
 {
-	global $DatabaseType;
+	if ( $database_type === null )
+	{
+		// Legacy-compatible default for callers that do not pass it yet.
+		$database_type = issetVal( $GLOBALS['DatabaseType'] );
+	}
 
 	if ( VerifyDate( $date_or_column ) )
 	{
@@ -254,13 +268,13 @@ function AttendanceDailyTotalMinutesSQL( $student_id, $date_or_column )
 				AND MP='QTR'
 				AND SCHOOL_ID=ac2.SCHOOL_ID
 				AND SYEAR=ac2.SYEAR))
-			" . ( $DatabaseType === 'mysql' ? "AS UNSIGNED)" : "AS INT)" ) .
+			" . ( $database_type === 'mysql' ? "AS UNSIGNED)" : "AS INT)" ) .
 			" FOR 1) IN cpsp2.DAYS)>0 OR (sp2.BLOCK IS NOT NULL AND ac2.BLOCK=sp2.BLOCK))";
 	}
 	else
 	{
 		$total_sql .= " AND (sp2.BLOCK IS NULL AND position(substring('UMTWHFS' FROM " .
-		( $DatabaseType === 'mysql' ?
+		( $database_type === 'mysql' ?
 			"DAYOFWEEK(cast(" . $date_sql . " AS DATE))" :
 			"cast(extract(DOW FROM cast(" . $date_sql . " AS DATE))+1 AS int)" ) .
 		" FOR 1) IN cpsp2.DAYS)>0 OR (sp2.BLOCK IS NOT NULL AND ac2.BLOCK=sp2.BLOCK))";
