@@ -161,6 +161,14 @@ if ( $_REQUEST['modfunc'] == 'gradebook' )
 					]
 				);
 			}
+
+			recordEligibilityAudit(
+				$student_id,
+				empty( $current_RET[$student_id][1]['ELIGIBILITY_CODE'] )
+					? null
+					: $current_RET[$student_id][1]['ELIGIBILITY_CODE'],
+				$code
+			);
 		}
 
 		$current_RET = DBGet( "SELECT ELIGIBILITY_CODE,STUDENT_ID
@@ -222,6 +230,14 @@ if ( $_REQUEST['modfunc'] === 'save' )
 				]
 			);
 		}
+
+		recordEligibilityAudit(
+			$student_id,
+			empty( $current_RET[$student_id][1]['ELIGIBILITY_CODE'] )
+				? null
+				: $current_RET[$student_id][1]['ELIGIBILITY_CODE'],
+			$value
+		);
 	}
 
 	$completed_RET = DBGet( "SELECT 'completed' AS COMPLETED
@@ -265,6 +281,8 @@ $columns = [
 	'FAILING' => _( 'Failing' ),
 	'INCOMPLETE' => _( 'Incomplete' ),
 ];
+
+
 
 $stu_RET = GetStuList( $extra );
 
@@ -358,4 +376,27 @@ function makeRadio( $value, $title )
 	}
 
 	return '<input type="radio" name="values[' . AttrEscape( $THIS_RET['STUDENT_ID'] ) . ']" value="' . AttrEscape( $title ) . '">';
+}
+
+// Surprise Change Request (31 Dec 2026, brief C8 audit trail): record
+// eligibility code changes. Fail-open: a missing audit_log table never
+// blocks eligibility entry. See docs/SCR_Impact_Analysis.md.
+function recordEligibilityAudit( $student_id, $old_code, $new_code )
+{
+	$audit_recorder = new RosarioSIS\Core\AuditTrailRecorder(
+		function ( $entry ) {
+			DBInsert( 'audit_log', $entry->toColumns() );
+		}
+	);
+
+	$audit_recorder->record( new RosarioSIS\Core\AuditLogEntry(
+		RosarioSIS\Core\AuditLogEntry::ACTION_ELIGIBILITY_CHANGED,
+		User( 'STAFF_ID' ) ? (int) User( 'STAFF_ID' ) : null,
+		(int) $student_id,
+		UserCoursePeriod() ? (int) UserCoursePeriod() : null,
+		UserMP() ? (int) UserMP() : null,
+		$old_code,
+		$new_code,
+		date( 'Y-m-d H:i:s' )
+	) );
 }

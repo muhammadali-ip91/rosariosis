@@ -62,9 +62,13 @@ functions over 100 lines fell from 13 to 12 against a target of at
 most 10; both misses are analysed rather than hidden. The declared
 effort budget is 135 person-hours; actual hours were not yet logged
 when this report was prepared, so effort variance is reported as not
-yet evaluable instead of being invented. Repository creation, tagged
-increments, the Surprise Change Request and demo-laptop verification
-remain pending items and are stated as such.
+yet evaluable instead of being invented. Update 31 December 2026:
+the instructor confirmed no formal late policy with consolidated
+submission, accepted the 29 selected files, and permitted a
+self-selected Surprise Change Request; the team implemented a brief
+C8 audit trail (gate still 14/14 identical, new scenarios 8/8).
+Demo-laptop verification and teammate review commits remain pending
+and are stated as such.
 
 **Keywords:** software reengineering, legacy system, characterization
 tests, strangler migration, refactoring, object-oriented migration,
@@ -128,10 +132,12 @@ Work started from scratch on 29–30 December 2026, after the M0–M3
 milestone windows (26 October – 20 December 2026) had already passed
 and while the M4 window (28 December 2026 – 3 January 2027) was open.
 All evidence in this report carries real dates; nothing is backdated
-to the earlier windows. The department late policy for M0–M3, the
-submission format, and whether the Surprise Change Request still
-applies to this team were unconfirmed when this report was prepared,
-and are recorded as pending items rather than assumed. The final
+to the earlier windows. On 31 December 2026 the instructor replied:
+no formal late policy and consolidated submission permitted; the
+team may independently select and implement an appropriate Surprise
+Change Request; the 29 selected files are acceptable; separate
+M0–M4 documents are to be submitted together electronically or in
+print, with final instructions to follow. The final
 milestone M5 (final report, repository freeze, handover, 15-minute
 presentation and 10-minute live demo) falls in 4–17 January 2027.
 
@@ -258,9 +264,8 @@ The core clears the 8,000-line team-of-three minimum by 1,624 lines
 (about 20%). Whole-module counts are much larger (for example Grades
 14,608 non-empty lines across 32 files), so the core is explicitly a
 selected-files subset; whole-repository counts are never quoted as
-core size. Whether the instructor explicitly accepts the
-selected-files definition, as distinct from approving the system, was
-still unconfirmed when this report was prepared.
+core size. The instructor explicitly accepted the 29 selected files
+on 31 December 2026.
 
 ### 2.5 Local run verification
 
@@ -466,8 +471,8 @@ line ranges at the baseline commit. In summary:
 
 Twelve gaps were recorded, including: the corrected eligibility
 assumption; the unrealistic installer seed; zero automated tests;
-demo-laptop setup unverified; selected-files core not explicitly
-confirmed by the instructor; late policy and SCR unconfirmed;
+demo-laptop setup unverified; (selected-files core, late policy and
+SCR were resolved by the instructor's 31 December 2026 reply);
 database-hidden logic; configuration changing behaviour; current-date
 dependence; duplicated gradebook aggregation; dual schemas that can
 drift; and incomplete team contribution evidence. Each gap had a
@@ -878,10 +883,11 @@ code coverage; a missing unique constraint that could allow duplicate
 saved final-grade rows for the same student, course period and marking
 period; database-resident logic split between PHP and SQL; SQL string
 construction patterns; and modules outside the frozen core. Process
-residuals are equally explicit: team repository, tagged increments
-and second-member review are blocked on GitHub accounts; the Surprise
-Change Request, late policy, selected-files confirmation and
-submission format await instructor answers; effort actuals and budget
+residuals are equally explicit: the repository and tags are live,
+but second-member review awaits teammate invite acceptance; the
+Surprise Change Request (self-selected audit trail, brief C8), late
+policy, selected-files confirmation and submission format were
+resolved by the instructor on 31 December 2026; effort actuals and budget
 confirmation are outstanding; and demo-laptop setup with a timed
 clean-checkout test has not yet been done. None of these is presented
 as complete anywhere in this report.
@@ -975,17 +981,29 @@ Appendix A.
 1. Confirm roles, workstream ownership and the 45-hour-per-member
    budget with both members; log actual effort without retrospective
    fitting and explain any variance above 20%.
-2. Create the team repository from the members' real GitHub accounts;
-   import the unmodified baseline, commit each increment genuinely by
-   author, obtain second-member review, and tag baseline,
-   increment-1, increment-2, increment-3 and final-freeze.
-3. Obtain instructor answers on M0–M3 late policy, Surprise Change
-   Request applicability and type, selected-files core acceptance and
-   submission format; if an SCR is assigned, complete its impact
-   analysis and thin slice before claiming it.
+2. Repository and tags (ccp-baseline, ccp-increment-1/2/3) are live;
+   obtain genuine second-member review commits once teammates accept
+   collaborator invites, then tag the final freeze.
+3. Submit separate M0–M4 documents together as instructed; the
+   self-selected audit-trail SCR impact analysis and thin slice are
+   complete (see SCR reports).
 4. Repeat installation, diagnostic, four role logins and the
    characterization suite on the actual demo laptop; run the timed
    clean-checkout test against the 30-minute requirement and record
    versions and setup time in the README.
 5. Rehearse the 15-minute presentation and 10-minute live demo from a
    clean checkout, with each member able to explain their workstream.
+
+## Appendix D — Surprise Change Request Update (31 December 2026)
+
+After this report was prepared, the instructor answered the pending
+questions (no formal late policy, consolidated submission; 29
+selected files acceptable; separate M0–M4 documents together;
+self-selected SCR permitted). The team selected a brief C8
+security/compliance change: an audit trail for final-grade saves and
+eligibility-code changes (`AuditTrailRecorder` + `AuditLogEntry`,
+new `audit_log` table with MySQL/PostgreSQL migrations, fail-open
+policy). Verification: characterization gate re-run twice, 14/14
+identical with golden unchanged; new scenarios CT-15…CT-22 8/8
+pass; 38 audit rows verified in the test database. Full evidence:
+`SCR_Impact_Analysis.md` and `SCR_Implementation_Report.md`.

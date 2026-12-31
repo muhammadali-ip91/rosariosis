@@ -228,8 +228,11 @@ does not exist yet.
   triggers) remains split between PHP and SQL by design.
 - Demo-laptop setup, team repository/tags, README clean-checkout
   30-minute test (T8) and effort actuals (T9) are pending.
-- Surprise Change Request: content/applicability unconfirmed; no
-  thin slice exists yet (see M4 pack).
+- Surprise Change Request: resolved 31 Dec 2026 — instructor
+  permitted self-selection; brief C8 audit trail implemented,
+  CT-15…CT-22 8/8 pass, characterization gate re-run 14/14 identical
+  with golden unchanged, 38 audit rows verified in the test
+  database. See `SCR_Implementation_Report.md`.
 
 ## 6. Threats to validity
 

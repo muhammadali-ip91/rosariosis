@@ -601,7 +601,7 @@ function FinalGradesSave( $cp_id, $mp_id, $final_grades )
 
 	$cp = $course_period_RET[ $cp_id ][1];
 
-	$current_RET = DBGet( "SELECT STUDENT_ID
+	$current_RET = DBGet( "SELECT STUDENT_ID,GRADE_PERCENT,GRADE_LETTER
 		FROM student_report_card_grades
 		WHERE COURSE_PERIOD_ID='" . (int) $cp_id . "'
 		AND MARKING_PERIOD_ID='" . (int) $mp_id . "'", [], [ 'STUDENT_ID' ] );
@@ -690,6 +690,31 @@ function FinalGradesSave( $cp_id, $mp_id, $final_grades )
 			$where_columns,
 			( empty( $current_RET[ $student_id ][1] ) ? 'insert' : 'update' )
 		);
+
+		// Surprise Change Request (31 Dec 2026, brief C8 audit trail):
+		// record who changed which final grade, old and new value.
+		// Fail-open: a missing audit_log table never blocks grade entry.
+		$audit_recorder = new RosarioSIS\Core\AuditTrailRecorder(
+			function ( $entry ) {
+				DBInsert( 'audit_log', $entry->toColumns() );
+			}
+		);
+
+		$old_value = empty( $current_RET[ $student_id ][1] )
+			? null
+			: $current_RET[ $student_id ][1]['GRADE_LETTER'] . ' '
+				. $current_RET[ $student_id ][1]['GRADE_PERCENT'] . '%';
+
+		$audit_recorder->record( new RosarioSIS\Core\AuditLogEntry(
+			RosarioSIS\Core\AuditLogEntry::ACTION_FINAL_GRADE_SAVED,
+			User( 'STAFF_ID' ) ? (int) User( 'STAFF_ID' ) : null,
+			(int) $student_id,
+			(int) $cp_id,
+			(int) $mp_id,
+			$old_value,
+			$letter . ' ' . $final_grade[1]['GRADE_PERCENT'] . '%',
+			date( 'Y-m-d H:i:s' )
+		) );
 	}
 
 	return true;
