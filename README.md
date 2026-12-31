@@ -132,17 +132,31 @@ backdoor and web-shell signature strings — for example
 is how the scanner recognises infected files. Heuristic antivirus
 scanning can mistake those signature strings for the malware itself.
 
-Verified by SHA-256 comparison on 31 Dec 2026: the scr34m files (and
-other heuristic-sensitive upstream files such as
-`ProgramFunctions/FileUpload.fnc.php`, `classes/Security.php` and
-`classes/Services_JSON.php`) in this repository are byte-identical to
-upstream RosarioSIS commit
-`5eb503245dc40c680c079457bdd7dbf2f4639718`. The team did not modify
-them, and no upstream file was deleted or changed to silence the
-alert. Which exact file Defender flagged in each alert is not yet
-confirmed — the "Affected items" path from the alert has not been
-recorded yet — so the scr34m definitions are the verified likely
-cause, not a confirmed per-alert attribution.
+The exact flagged file is confirmed for one alert: on 31 Dec 2026
+Defender's "Affected items" for the downloaded
+`rosariosis-mobile.zip` (from
+`codeload.github.com/muhammadali-ip91/rosariosis/zip/refs/heads/mobile`)
+named `rosariosis-mobile/classes/scr34m/definitions/patterns_re.txt`.
+That file (167 lines, 4,946 bytes) is scr34m's regular-expression
+signature list: patterns for obfuscated `eval`/`base64_decode` calls,
+`chr()`-built strings and `$GLOBALS` injection tricks found in real
+PHP web shells. It is a text file of detection patterns, not
+executable code.
+
+Verified by SHA-256 comparison on 31 Dec 2026:
+`patterns_re.txt` hashes to
+`a8ebf63c68f56cf1a718009d36b2655d56874c5b2df4aaeaedf9d40e06649b2a`
+in upstream RosarioSIS commit
+`5eb503245dc40c680c079457bdd7dbf2f4639718`, in the team's working
+copy and in this repository — byte-identical, unmodified by the team.
+The other scr34m definition files and heuristic-sensitive upstream
+files (`ProgramFunctions/FileUpload.fnc.php`, `classes/Security.php`,
+`classes/Services_JSON.php`) are likewise byte-identical to upstream.
+No upstream file was deleted or changed to silence the alert. The
+"Affected items" path for the second alert
+(`Backdoor:PHP/Masqshell.E!dha`) has not been recorded yet, so its
+exact file is not yet confirmed; it is not claimed to be the same
+file without that evidence.
 
 Do **not** disable antivirus protection. If you need to run the demo
 on your own Windows laptop, add an exclusion for **only this project
