@@ -23,7 +23,7 @@ Changes in 13.1
 - Fix set size to 22 for empty Email student field in StudentsUsersInfo.fnc.php
 - Security use bcrypt algorithm to encrypt passwords in Password.php, PasswordReset.php, index.php, rosariosis.sql & rosariosis_mysql.sql
 - Remove link to meta repo, add instructions for PHP CS Fixer, ref !248 in CONTRIBUTING.md, thanks to @macintoshplus
-- Search list of Subjects in Courses.php
+- Search list of Subjects in Courses.php & ScheduleReport.php
 - Fix regression since 12.9 add &modfunc= to Search link (+ remove &modfunc= when no modfunc) in Courses.php
 - Fix do not display missing attendance if Attendance module is inactive in Portal.php
 - Harden captcha: remove captchaXXXX-n1 & captchaXXXX-n2 span in jquery-captcha.js & Inputs.php
@@ -55,6 +55,8 @@ Changes in 13.1
 - Fix rare SQL error when User MP was just deleted in GetStuList.fnc.php
 - SQL add working days to Main calendar in rosariosis.sql & rosariosis_mysql.sql
 - Security fix #412 Forbid password reset when accounts has no password in PasswordReset.php, thanks to @sasumm25
+- Use $LocalePath global variable instead of hardcoding "locale" in Inputs.php & index.php
+- Use strtotime() to gain space, bcrypt hash are truncated at 72 chars in PasswordReset.php
 
 Changes in 13.0.4
 -----------------
