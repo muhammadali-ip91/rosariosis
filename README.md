@@ -115,6 +115,48 @@ handover). Architecture diagrams: `docs/Diagrams.md`. Risks:
 `docs/Risk_Register.md`. Decisions: `DECISIONS.md`. Effort:
 `EFFORT_LOG.md`. AI assistance disclosure: `AI_USE_LOG.md`.
 
+## Windows Defender alert
+
+Downloading or cloning this repository on Windows can trigger Windows
+Defender alerts named `Trojan:Script/Wacatac.B!ml` and
+`Backdoor:PHP/Masqshell.E!dha` (observed 30–31 Dec 2026 on the demo
+laptop). Investigation on 31 Dec 2026 verified the likely cause:
+RosarioSIS bundles **scr34m**, an open-source PHP malware scanner
+(`classes/scr34m/`, used by the add-on installer in
+`modules/School_Setup/includes/Addon.fnc.php` to scan uploaded
+add-ons). Its definition files
+(`classes/scr34m/definitions/patterns_raw.txt`,
+`patterns_re.txt`, `patterns_iraw.txt`) deliberately contain literal
+backdoor and web-shell signature strings — for example
+`@eval($_POST['`, `system($_GET[`, `SHELL_PASSWORD` — because that
+is how the scanner recognises infected files. Heuristic antivirus
+scanning can mistake those signature strings for the malware itself.
+
+Verified by SHA-256 comparison on 31 Dec 2026: the scr34m files (and
+other heuristic-sensitive upstream files such as
+`ProgramFunctions/FileUpload.fnc.php`, `classes/Security.php` and
+`classes/Services_JSON.php`) in this repository are byte-identical to
+upstream RosarioSIS commit
+`5eb503245dc40c680c079457bdd7dbf2f4639718`. The team did not modify
+them, and no upstream file was deleted or changed to silence the
+alert. Which exact file Defender flagged in each alert is not yet
+confirmed — the "Affected items" path from the alert has not been
+recorded yet — so the scr34m definitions are the verified likely
+cause, not a confirmed per-alert attribution.
+
+Do **not** disable antivirus protection. If you need to run the demo
+on your own Windows laptop, add an exclusion for **only this project
+folder**, on that laptop only:
+
+1. Windows Security → Virus & threat protection → Manage settings
+2. Exclusions → Add or remove exclusions → Add an exclusion → Folder
+3. Select only the cloned project folder (for example
+   `C:\Users\<you>\rosariosis`)
+
+Remove the exclusion after the demo if the folder is deleted. Never
+exclude a whole drive or a downloads folder, and never use "Allow"
+on a threat you have not identified.
+
 ## Attribution and licence
 
 RosarioSIS is © its upstream authors
