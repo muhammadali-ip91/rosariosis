@@ -101,7 +101,7 @@ callbacks, not calculation seams (Decision Log D-14).
 | Clamp/round policy copies | 2 | 1 (`FinalGradeCalculator`) | Rule duplication removed |
 | Textual duplicate line occurrences | 2,319 (33.41%) | 2,303 (33.25%) | −16 |
 | Distinct duplicated 6-line blocks | 147 | 143 | −4 |
-| Installer schemas | 2 hand-maintained, 95 tables each | Unchanged (no schema change) | Residual |
+| Installer schemas | 2 hand-maintained, 95 tables each | Unchanged through the 3 increments; SCR added `audit_log` to both (96 tables) | Residual |
 
 Reading: the textual metric is an upper bound dominated by repeated
 SQL/HTML fragments; it barely moves. The meaningful duplication
@@ -127,7 +127,7 @@ homes now have one, with both callers characterized.
 | T4 | ≤10 functions >100 lines, or documented reason | **Missed (numeric), documented-reason clause applies** | 13 → 12. `ReportCardsGenerate()` (806) and `ReportCardsIncludeForm()` (264) deliberately untouched: rendering-heavy, PDF path uncharacterized, highest regression risk (D-09). Semester/save adapters remain >100 lines because SQL and translation stay in the adapter |
 | T5 | One shared gradebook calculation path | **Met** | Increment 1 shared calculator with explicit final-grade/eligibility modes (the two legacy copies were not identical, so modes were kept visible rather than merged silently) |
 | T6 | ≥5 distinct smell types | **Met** | 7: duplicated logic, primitive obsession, mixed responsibilities, hidden configuration, long method, global state, data clumps |
-| T7 | 100% reconciliation; rollback tested | **Met for no-schema-change scope** | §4 below: identical counts/checksums at every increment; rollback sequence actually executed on a disposable copy on 30 Dec 2026 |
+| T7 | 100% reconciliation; rollback tested | **Met (increments: no schema change; SCR `audit_log` rollback executed)** | §4 below: identical counts/checksums at every increment; rollback sequence actually executed on a disposable copy on 30 Dec 2026 |
 | T8 | Clone-to-running + tests ≤30 minutes | **Not yet met** | Suite runs in ~4s after database setup and local run is verified in this environment, but team repository, README integration and timed clean-checkout test on the demo laptop are pending GitHub accounts |
 | T9 | Effort logged; variance explained if >20% overrun | **In progress** | Declared 135 person-hour budget still needs team confirmation; actuals are not yet logged (see Economics report). No overrun can be claimed or denied until the log exists |
 | T10 | Honest residual-problem list | **Met by this report** | §5 below distinguishes fixed, partly fixed and untouched |
@@ -144,9 +144,14 @@ metric. The honest outcome is reported instead.
 
 ## 4. Data reconciliation and rollback (C3)
 
-No database schema change was made in any increment (Decision Log
-D-07): same tables, columns, state values, triggers and routines; the
-dual PostgreSQL/MySQL installer schemas were not touched. Derived-data
+No database schema change was made in any of the three
+transformation increments (Decision Log D-07): same tables, columns,
+state values, triggers and routines; the dual PostgreSQL/MySQL
+installer schemas were not touched by the increments. The only
+schema addition in the project is the SCR audit trail's new
+`audit_log` table, added to both installer schemas with separate
+migration files; its executed rollback test is recorded below and
+in the SCR implementation report. Derived-data
 reconciliation was still performed at every increment on the seeded
 test database (record counts + CRC32-sum checksums over ordered
 key/value columns, before vs after a full suite run):
@@ -174,9 +179,26 @@ after reversing Increment 1 the tree was **byte-identical to the
 untouched candidate clone** (`diff -rq` empty, excluding `.git`). The
 three patches were then forward-applied in order and the result was
 **byte-identical to the final working copy**. Data rollback needs no
-separate restore in this scope: there is no schema change, and the
-suite rebuilds the disposable `rosariosis_test` database from
-installer schema + seed on every run. Once the team repository
+separate restore in this scope: no increment changed the schema,
+and the suite rebuilds the disposable `rosariosis_test` database
+from installer schema + seed on every run.
+
+**SCR schema rollback test actually performed, 31 Dec 2026:** on
+the disposable `rosariosis_test` database (38 audit rows present),
+`DROP TABLE audit_log` was executed and the table verified gone. A
+real final-grade change (student 1001, course period 5001, marking
+period 4, A 96.4% → A 97.0%) was then saved through
+`FinalGradesSave()`: the grade saved and the call returned true,
+confirming the fail-open policy — but the first attempt exposed a
+defect: the adapters used `DBInsert()`, whose error path renders a
+fatal error page, so the request died after saving. The adapters
+were fixed to use a silent query (`db_query(..., false)`) and the
+sequence re-run cleanly: drop, grade save succeeds with no error
+page, migration `installer/audit_log_migration_mysql.sql`
+re-applied (table back, 0 rows), grade saved back to A 96.4%, and
+exactly one new audit row verified
+(`FINAL_GRADE_SAVED`, actor 1, `A 97.0% → A 96.4%`). The main
+database was not touched. Once the team repository
 exists, the same rollback is a checkout of the previous increment
 tag; that tag-based path is not yet tested because the repository
 does not exist yet.

@@ -21,7 +21,13 @@ That single command:
 3. Applies the deterministic academic seed (`seed.php`).
 4. Runs scenarios CT-01 to CT-14 against the real application code.
 5. Compares normalized output with `golden.json`, prints PASS/FAIL per
-   scenario plus a summary, and exits non-zero on any failure.
+   scenario plus a summary.
+6. Then runs the SCR audit-trail scenarios CT-15 to CT-22
+   (`scr_scenarios.php`) as a **separate gate**, reported after the
+   characterization summary (`SCR scenarios: 8/8 PASS`). The SCR gate
+   never reads or writes `golden.json`. Exit code is non-zero if
+   either gate fails. `php scr_scenarios.php` runs the SCR gate
+   alone.
 
 Normal mode **never** writes `golden.json`.
 
@@ -53,8 +59,9 @@ Database access is resolved in this order:
 2. Otherwise the application `config.inc.php` supplies host/port/user/
    password and only the database name is replaced with the test name.
 
-The application root is resolved from `ROSARIOSIS_ROOT` if set, else the
-repository root (this folder lives at `tests/characterization/`).
+The application root is resolved from `ROSARIOSIS_ROOT`, else the local
+runtime copy (`../runtime/rosariosis-local`), else the repository root
+when this folder lives at `tests/characterization/` in the team repo.
 
 One-time database grant (run as a MariaDB admin, adjust user/host):
 
@@ -84,7 +91,8 @@ into the tests.
 
 ## Seed design
 
-`seed.php` imports the installer schema (95 tables, 4 views, 3 triggers,
+`seed.php` imports the installer schema (96 tables since the SCR added
+`audit_log`, 4 views, 3 triggers,
 6 routines; school year 2026, Quarter 1 = marking period 4,
 2026-06-13 to 2026-09-13) and adds a fixed academic chain with explicit
 IDs: 12 named students, 7 courses, 8 course periods, schedule,

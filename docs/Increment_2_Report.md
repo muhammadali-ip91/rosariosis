@@ -42,7 +42,7 @@ and verified clean after the work.
   residual).
 - **Data tables written by the touched paths:** `attendance_day`
   (insert/update/comment) and `schedule` (insert after confirmation).
-  No schema change (Decision Log D-07).
+  No schema change in this increment (Decision Log D-07; the SCR later added the `audit_log` table).
 - **Protecting scenarios:** CT-02 (clean schedule, seats 10 → 11),
   CT-03 (conflict/full warn-then-confirm, duplicate warns, exact
   duplicate refused), CT-04 (150→1.0, 100→0.5, 125 half-day→0.5,
@@ -127,7 +127,7 @@ service files.
 
 ## 4. Data reconciliation (C3)
 
-No schema change. Derived-data counts and checksums on the seeded test
+No schema change in this increment. Derived-data counts and checksums on the seeded test
 database after a full suite run, before vs after the increment
 (checksum = sum of CRC32 over ordered key/value columns; eligibility
 compared by student/course-period/code, excluding the run-date stamp,
@@ -196,7 +196,7 @@ the team repository exists, revert the merge / check out the
 `increment-1` tag). The two adapter files return to their Increment 1
 content and the three service files are removed; nothing else
 references them. `increment-2.patch` records the exact change set.
-Data rollback: none needed — no schema change, and
+Data rollback: none needed — no schema change in this increment, and
 `attendance_day`/`schedule` rows written during testing live in the
 disposable `rosariosis_test` database, which the suite rebuilds from
 installer schema + seed on every run. Rollback was effectively

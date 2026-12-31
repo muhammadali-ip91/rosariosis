@@ -26,6 +26,21 @@ Instructor: Dr. Rashid Naseem, Fall 2026.
 | D-13 | 30 Dec 2026 | Services live in `classes/RosarioSIS/Core/` using the existing Warehouse autoloader; no new framework or Composer dependency | Finding: autoloader already maps `classes/<Namespace/Path>.php`; characterization harness loads Warehouse, so services are reachable in tests and pages alike. Objective: C7 reproducibility within 30 minutes | Planned with Increment 1 |
 | D-14 | 30 Dec 2026 | Accept forecast miss on M1 target T3 (core globals 35 → ≤28) rather than distorting increments to chase it | Finding: most core globals are ListOutput display callbacks (`$THIS_RET`, `$current_RET`), not calculation seams. Objective: C5 measurable quality with honest analysis of missed targets | Planned; reported in M4 verification |
 
+**D-07 amendment (31 Dec 2026):** D-07 above stands for the three
+transformation increments — none of them changed the database
+schema. The single exception in the project is the Surprise Change
+Request: with the instructor's permission to self-select an
+appropriate change request, the team implemented the brief C8
+audit trail, which added one new table, `audit_log`, to both
+installer schemas plus standalone migration files
+(`installer/audit_log_migration_mysql.sql`,
+`installer/audit_log_migration_postgresql.sql`). No existing table,
+column or row was modified. Reconciliation and rollback for this
+addition were executed on the test database on 31 Dec 2026:
+`DROP TABLE audit_log`, final-grade entry verified still working
+(fail-open), migration re-applied, audit rows verified again. See
+`SCR_Implementation_Report.md`.
+
 ## Unconfirmed items carried forward
 
 - (Resolved 31 Dec 2026: no formal late policy, consolidated

@@ -21,7 +21,11 @@ For the next maintainer and for the M5 clean-checkout demo
   rules), baseline metrics, Delta design, decision log D-01..D-14,
   increment reports, verification/quality report, economics report,
   final report.
-- No database schema change was made. Behaviour is preserved:
+- No database schema change was made in the three transformation
+  increments; the SCR audit trail added one new table, `audit_log`
+  (migration files in `installer/`, rollback = `DROP TABLE
+  audit_log`, executed and verified on the test database).
+  Behaviour is preserved:
   14/14 characterization scenarios identical at baseline, after every
   increment and at final verification.
 
@@ -211,7 +215,10 @@ reverse-applying the three increment patches: the tree returned
 byte-identical to the untouched baseline, and forward-applying
 returned it byte-identical to the final state. Data rollback needs
 no schema restore in this scope because no increment changed the
-schema; restore the application database from your pre-change
+schema (the SCR `audit_log` table rolls back with
+`DROP TABLE audit_log`; grade entry keeps working without it —
+fail-open, verified). Restore the application database from your
+pre-change
 snapshot if derived rows were written, and rebuild the test database
 by running the suite. Never test rollback on production data.
 

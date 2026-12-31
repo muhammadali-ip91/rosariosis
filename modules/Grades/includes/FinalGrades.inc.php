@@ -696,7 +696,13 @@ function FinalGradesSave( $cp_id, $mp_id, $final_grades )
 		// Fail-open: a missing audit_log table never blocks grade entry.
 		$audit_recorder = new RosarioSIS\Core\AuditTrailRecorder(
 			function ( $entry ) {
-				DBInsert( 'audit_log', $entry->toColumns() );
+				// Silent query: DBInsert()/DBQuery() show a fatal error page
+			// on failure, which would break the fail-open policy when the
+			// audit_log migration has not been applied yet.
+			if ( db_query( DBInsertSQL( 'audit_log', $entry->toColumns() ), false ) === false )
+			{
+				throw new RuntimeException( 'audit_log insert failed' );
+			}
 			}
 		);
 

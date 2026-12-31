@@ -151,7 +151,7 @@ weighted GP for full-year course period and null weighted GP.
 
 ## 4. Data reconciliation (C3)
 
-No schema change. Derived-data counts and checksums on the seeded
+No schema change in this increment. Derived-data counts and checksums on the seeded
 test database after a full suite run, before vs after the increment
 (checksum = sum of CRC32 over ordered key/value columns; eligibility
 compared by student/course-period/code, excluding the run-date
@@ -230,7 +230,7 @@ the team repository exists, revert the merge / check out the
 content and the three service files are removed; nothing else
 references them. `increment-3.patch` records the exact change set
 and reverse-applies cleanly to the current working copy (checked).
-Data rollback: none needed — no schema change, and
+Data rollback: none needed — no schema change in this increment, and
 `student_report_card_grades` rows written during testing live in the
 disposable `rosariosis_test` database, which the suite rebuilds from
 installer schema + seed on every run. Rollback was effectively

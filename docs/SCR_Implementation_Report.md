@@ -54,7 +54,11 @@ golden.json SHA-256 unchanged:
 dc3882382b39bcf4a531283b2b8548ddaf0e6bc560abaa78e5376888e93eaae8
 ```
 
-New SCR scenarios (`php scr_scenarios.php`):
+New SCR scenarios — since 31 Dec 2026 the single command
+`php run.php` runs both gates and reports them separately
+(characterization 14/14 identical to golden, then SCR 8/8; the SCR
+gate never touches `golden.json`). `php scr_scenarios.php` still
+runs the SCR scenarios alone:
 
 ```
 PASS CT-15 - grade change writes audit row
@@ -102,6 +106,30 @@ No regressions. No defect fixes claimed.
   Either order is safe because the recorder is fail-open. Dropping
   the table discards only audit history, never grade or eligibility
   data.
+
+**Rollback test executed 31 Dec 2026 (test database only):**
+`audit_log` held 38 rows from the characterization run.
+`DROP TABLE audit_log` was executed and the table verified gone.
+A real final-grade change through `FinalGradesSave()` (student
+1001, course period 5001, marking period 4, A 96.4% → A 97.0%)
+then saved successfully — fail-open confirmed. The first attempt
+exposed a defect: the adapters persisted via `DBInsert()`, whose
+error path renders a fatal error page, so although the grade saved,
+the request died. Both adapters were fixed to use a silent query
+(`db_query(..., false)`, throwing into the recorder's fail-open
+catch) and the whole sequence re-run: drop table → grade save
+returns true with no error page → migration
+`installer/audit_log_migration_mysql.sql` re-applied (table back,
+0 rows) → grade saved back to A 96.4% → exactly one audit row
+verified (`FINAL_GRADE_SAVED`, actor 1, `A 97.0% → A 96.4%`).
+The main database was never touched.
+
+  Defect classification: the `DBInsert()` error-page behaviour was
+  a defect in the SCR thin slice (fail-open claimed but not true on
+  the real database path; the in-memory CT-22 scenario could not
+  see it). Fixed in both adapters and re-verified by the executed
+  sequence above plus a full `php run.php` re-run (14/14 identical,
+  SCR 8/8, golden SHA unchanged).
 
 ## Limitations
 

@@ -4,7 +4,9 @@
  *
  * Normal mode resets the dedicated test database, seeds it, runs CT-01 to
  * CT-14 against the real application code, and compares normalized output
- * with golden.json. It never writes golden.json.
+ * with golden.json. It never writes golden.json. It then runs the SCR
+ * audit-trail scenarios CT-15 to CT-22 (scr_scenarios.php) and reports
+ * that gate separately; the SCR scenarios never touch golden.json.
  *
  * Baseline capture mode (--capture-golden) is the only mode that writes
  * golden.json. Use it only on untouched code, or after classifying every
@@ -960,7 +962,7 @@ function ct_main(array $argv): int
 {
     if (in_array('--help', $argv, true) || in_array('-h', $argv, true)) {
         echo "Usage: php run.php [--capture-golden]\n";
-        echo "  (no flag)         Reset+seed test DB, run CT-01..CT-14, compare to golden.json\n";
+        echo "  (no flag)         Reset+seed test DB, run CT-01..CT-14 vs golden.json, then SCR CT-15..CT-22\n";
         echo "  --capture-golden  Same, but write golden.json (baseline capture only)\n";
         return 0;
     }
@@ -1038,12 +1040,24 @@ function ct_main(array $argv): int
     $percent = $total ? round($passed / $total * 100, 1) : 0;
     echo "Summary: {$passed}/{$total} scenarios identical to golden ({$percent}%)\n";
     echo "Runtime: {$runtime}s (reset+seed+scenarios)\n";
+    $exitCode = 0;
     if ($failed) {
         echo 'Failed: ' . implode(', ', $failed) . "\n";
         echo "Classify each difference as intended change, defect fixed, or regression before updating golden.json.\n";
-        return 1;
+        $exitCode = 1;
     }
-    return 0;
+    // SCR gate (CT-15..CT-22): reported separately, never part of golden.
+    $scrScript = __DIR__ . '/scr_scenarios.php';
+    if (is_file($scrScript)) {
+        echo "SCR audit-trail scenarios (separate gate, not in golden):\n";
+        $scrCmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($scrScript)
+            . ' ' . escapeshellarg($appRoot);
+        passthru($scrCmd, $scrExit);
+        if ($scrExit !== 0) {
+            $exitCode = 1;
+        }
+    }
+    return $exitCode;
 }
 
 try {

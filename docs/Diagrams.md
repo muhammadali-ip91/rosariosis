@@ -44,7 +44,7 @@ flowchart TD
         VO["Value objects<br/>GradebookConfig, GradebookResult,<br/>ScheduleDecision, SemesterGradeResult"]
     end
     Services -->|"result / decision objects"| Adapters
-    Adapters --> SQL["SQL + persistence<br/>unchanged schema"]
+    Adapters --> SQL["SQL + persistence<br/>schema unchanged in increments;<br/>SCR added audit_log"]
     SQL --> DB[("MariaDB / PostgreSQL<br/>credit() and class-rank<br/>logic stay in database")]
     Adapters --> HTML["HTML rendering"]
 ```
@@ -86,8 +86,11 @@ flowchart TD
 ## 5. Core data model (ER-style)
 
 Highest-risk shared dependency is `course_periods`; it connects
-schedule, attendance, grades and eligibility. No schema change was made
-in any increment.
+schedule, attendance, grades and eligibility. No schema change was
+made in any of the three transformation increments; the SCR audit
+trail later added one new table, `audit_log` (not shown above,
+written by `AuditTrailRecorder` from the grade/eligibility
+adapters).
 
 ```mermaid
 erDiagram

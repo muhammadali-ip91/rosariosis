@@ -37,7 +37,7 @@ candidate clone untouched and verified clean after the work.
 - **Data tables written by the touched paths:** `eligibility`
   (automatic code update/insert) and, downstream of final-grade
   calculation, `student_report_card_grades` via the unchanged
-  `FinalGradesSave()`. No schema change (Decision Log D-07).
+  `FinalGradesSave()`. No schema change in this increment (Decision Log D-07; the SCR later added the `audit_log` table).
 - **Protecting scenarios:** CT-06 (unweighted/weighted/excused/ungraded
   totals), CT-09 (PASSING), CT-10 (BORDERLINE/FAILING/INCOMPLETE),
   CT-11 (grade-change flip), CT-12 (attendance alone does not change
@@ -116,7 +116,7 @@ service files.
 
 ## 4. Data reconciliation (C3)
 
-No schema change. Derived-data counts and checksums on the seeded test
+No schema change in this increment. Derived-data counts and checksums on the seeded test
 database after a full suite run, before vs after the increment
 (checksum = sum of CRC32 over ordered key/value columns; eligibility
 compared by student/course-period/code, excluding the run-date stamp,
@@ -173,7 +173,7 @@ Code rollback: discard the working-copy changes (or, once the team
 repository exists, revert the merge / check out the `baseline` tag).
 The two adapter files return to their upstream content and the four
 service files are removed; nothing else references them. Data
-rollback: none needed — no schema change, and eligibility/final-grade
+rollback: none needed — no schema change in this increment, and eligibility/final-grade
 rows written during testing live in the disposable `rosariosis_test`
 database, which the suite rebuilds from installer schema + seed on
 every run. Rollback was effectively rehearsed by the baseline run on

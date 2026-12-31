@@ -52,7 +52,9 @@ six pure object-oriented services — gradebook calculation, eligibility
 evaluation, attendance daily calculation, scheduling conflict
 checking, semester final-grade calculation and credit policy — behind
 the existing procedural entry points, addressing seven distinct smell
-types with no database schema change. After every increment the
+types with no database schema change in any of the three increments
+(the SCR audit trail later added one new table, `audit_log`; see
+Appendix D). After every increment the
 characterization suite gave 14/14 identical results (100%, above the
 brief's 95% requirement), derived-data counts and checksums matched,
 and a rollback sequence was executed and verified byte-identical in
@@ -335,8 +337,11 @@ accepted trade-offs:
    automatic eligibility and manual entry, but characterize roster
    scoping before changing either path.
 5. **Data integrity vs schema improvement** — no schema change
-   without reconciliation and tested rollback; in the event, no
-   schema change was made at all.
+   without reconciliation and tested rollback; in the event, the
+   three transformation increments made no schema change at all, and
+   the only schema addition in the project is the SCR audit trail's
+   new `audit_log` table (Appendix D), with its own migration,
+   reconciliation and tested rollback.
 6. **Demo speed vs honest evidence** — real dates, measured numbers,
    no fabricated contributions, explicit unconfirmed items.
 
@@ -605,9 +610,12 @@ state, long method and data clumps — above the brief's minimum of
 five. Long-method credit is claimed only where a measured function
 span actually drops.
 
-No database schema change was made in any increment. The Delta
-changes where decisions are computed, not what is stored, so both
-installer schemas remain valid and no migration risk is taken.
+No database schema change was made in any of the three
+transformation increments. The Delta changes where decisions are
+computed, not what is stored, so both installer schemas remained
+valid through the increments and no migration risk was taken there.
+The single schema addition in the project came later, with the SCR:
+one new `audit_log` table (Appendix D).
 Reconciliation evidence is still produced for derived data
 (counts, checksums and golden sampled values), and rollback is
 checkout of the previous increment state, tested as described in
@@ -683,8 +691,10 @@ checksums matched; Grades pages returned HTTP 200.
 
 ### 7.4 Data reconciliation across increments
 
-No schema change was made, so reconciliation covers derived data
-rewritten by the touched paths. At every increment, row counts and
+No schema change was made in any increment, so reconciliation
+across the increments covers derived data rewritten by the touched
+paths. (The SCR later added the `audit_log` table; its
+reconciliation and rollback are in Appendix D.) At every increment, row counts and
 checksums for the relevant derived tables — eligibility,
 student_report_card_grades, attendance_day, schedule and the
 transcript view — plus source-data controls were identical before
@@ -764,9 +774,13 @@ copy. The three increment patches were reverse-applied in order;
 after reversing Increment 1 the tree was byte-identical to the
 untouched candidate clone. The patches were then forward-applied and
 the result was byte-identical to the final working copy. Data
-rollback needs no separate restore in this scope because there is no
-schema change and the suite rebuilds the disposable test database
-from installer schema and seed on every run. Tag-based rollback will
+rollback needs no separate restore in this scope because no
+increment changed the schema and the suite rebuilds the disposable
+test database from installer schema and seed on every run. The SCR
+schema addition (`audit_log`) has its own executed rollback test:
+`DROP TABLE audit_log` on the test database, grade entry verified
+still working (fail-open), then the migration re-applied and audit
+rows verified again (Appendix D). Tag-based rollback will
 be the same operation once the team repository exists; that path is
 not yet tested because the repository does not exist yet.
 
@@ -912,7 +926,9 @@ globally-coupled calculation logic in a 9,624-line procedural core.
 The team recovered what the core actually does, pinned its behaviour
 with 14 characterization scenarios, designed a strangler Delta, and
 extracted six pure object-oriented services in three increments
-addressing seven smell types, with no schema change. Behaviour was
+addressing seven smell types, with no schema change in any
+increment; the SCR audit trail then added one new table,
+`audit_log`. Behaviour was
 preserved exactly — 14/14 identical results after every increment,
 identical reconciliation checksums, and a rollback sequence verified
 byte-identical in both directions. Five of ten targets are met, one
@@ -968,7 +984,8 @@ to an objective, finding or stakeholder need: measuring candidates
 before choosing; choosing RosarioSIS over MyBB; correcting the core
 to five modules; freezing the exact 29-file core at 9,624 lines;
 incremental reengineering over the other options; safety net before
-transformation with a plain PHP runner; no schema change; increment
+transformation with a plain PHP runner; no schema change in any
+increment (SCR later added `audit_log`); increment
 sequence; deferring report-card decomposition; correcting the
 eligibility model; real dates with no backdating; no fabricated
 teammate contributions; services in the existing autoloader with no
@@ -1005,5 +1022,26 @@ eligibility-code changes (`AuditTrailRecorder` + `AuditLogEntry`,
 new `audit_log` table with MySQL/PostgreSQL migrations, fail-open
 policy). Verification: characterization gate re-run twice, 14/14
 identical with golden unchanged; new scenarios CT-15…CT-22 8/8
-pass; 38 audit rows verified in the test database. Full evidence:
-`SCR_Impact_Analysis.md` and `SCR_Implementation_Report.md`.
+pass; 38 audit rows verified in the test database. One command now
+runs both gates separately (`php run.php`: 14/14 identical to
+golden, then SCR CT-15…CT-22 8/8; golden untouched by the SCR
+gate).
+
+**Rollback test executed 31 Dec 2026 (test database only):**
+`audit_log` held 38 rows from the characterization run.
+`DROP TABLE audit_log` was executed and the table verified gone.
+A real final-grade change through `FinalGradesSave()` (student
+1001, course period 5001, marking period 4, A 96.4% → A 97.0%)
+then saved successfully — fail-open confirmed. The first attempt
+exposed a defect: the adapters persisted via `DBInsert()`, whose
+error path renders a fatal error page, so although the grade saved,
+the request died. Both adapters were fixed to use a silent query
+(`db_query(..., false)`, throwing into the recorder's fail-open
+catch) and the whole sequence re-run: drop table → grade save
+returns true with no error page → migration
+`installer/audit_log_migration_mysql.sql` re-applied (table back,
+0 rows) → grade saved back to A 96.4% → exactly one audit row
+verified (`FINAL_GRADE_SAVED`, actor 1, `A 97.0% → A 96.4%`).
+The main database was never touched.
+Full evidence: `SCR_Impact_Analysis.md` and
+`SCR_Implementation_Report.md`.

@@ -114,8 +114,14 @@ Benefits actually delivered and evidenced (not projected):
 - Recovered documentation: architecture, data model, 15 traced
   business rules, decision log — comprehension cost for the next
   maintainer is paid once, here, instead of per change.
-- No schema change and no behaviour change: zero data-migration risk
-  was taken, and rollback was tested end to end.
+- No schema change and no behaviour change in the three
+  transformation increments: zero data-migration risk was taken
+  there, and rollback was tested end to end. The SCR audit trail
+  later added one new table (`audit_log`) by a pure
+  `CREATE TABLE IF NOT EXISTS` migration; its rollback
+  (`DROP TABLE audit_log`, grade entry still working, migration
+  re-applied) was also executed on the test database, so the
+  migration risk actually taken stayed minimal and measured.
 
 Break-even form: let `S` be the maintenance effort saved per future
 core change (hours) from having tests + service seams + recovered

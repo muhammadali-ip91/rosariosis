@@ -541,7 +541,7 @@ depends on a later one to compile or behave correctly.
   including the unconfigured-percentages warning path.
 - **Acceptance gate:** 14/14 identical; warning behaviour reproduced;
   metrics re-measured (§5); increment report; second-member review.
-- **Rollback:** revert to `increment-2`; no schema change.
+- **Rollback:** revert to `increment-2`; no schema change in this increment.
   `student_report_card_grades` test rows are disposable.
 
 ### Smell coverage across increments (brief WS5: at least 5 types)
@@ -616,6 +616,11 @@ change, data tables written). After each increment, in order:
 ## 6. Data migration, reconciliation and rollback (C3)
 
 **Decision: no schema change in any increment** (Decision Log D-07).
+
+*Amendment 31 Dec 2026: this decision governed the three
+transformation increments and was kept. The later SCR audit trail
+added one new table, `audit_log`; see the D-07 amendment in the
+Decision Log and `SCR_Implementation_Report.md`.*
 The Delta changes where decisions are computed, not what is stored:
 same tables, same columns, same state values, same database routines
 and triggers. Inventing a schema migration for marks would add data
@@ -648,7 +653,7 @@ the touched paths (`eligibility`, `attendance_day`, `schedule`,
    rebuild from installer schema + seed in ~3.7s). Rollback is tested
    once on the disposable test database before M4 submission and the
    result recorded; production data is never touched by this project.
-5. **Dialect note:** because there is no schema change, both
+5. **Dialect note:** because there is no schema change in any increment, both
    `rosariosis.sql` (PostgreSQL) and `rosariosis_mysql.sql` remain
    valid untouched. The characterization suite exercises MariaDB
    only; PostgreSQL behaviour of the extracted services is
@@ -675,7 +680,7 @@ without retrospective editing.
 
 Increment estimates include implementation, regression runs,
 increment report and review. Assumptions: characterization suite
-stays green without new seed work; no schema change; demo-laptop
+stays green without new seed work; no schema change in any increment; demo-laptop
 setup succeeds with the documented MariaDB path; Surprise Change
 Request, if assigned, is absorbed by WS6/WS7 contingency and
 re-planned explicitly rather than silently eating increment time.

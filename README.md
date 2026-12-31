@@ -35,8 +35,12 @@ procedural adapters, in three branched increments, guarded by a
 | `increment-2` branch | `AttendanceDailyCalculator` + `ScheduleConflictChecker` |
 | `increment-3` branch | `FinalGradeCalculator` + `CreditPolicy` |
 
-Stages are currently **branches, not tags**. Tags will be created via
-GitHub Releases (pending); until then each branch marks its stage.
+Stages are marked by branches and by GitHub Release tags
+`ccp-baseline`, `ccp-increment-1`, `ccp-increment-2`,
+`ccp-increment-3`. After the increments, the self-selected
+Surprise Change Request (brief C8, security/compliance) added an
+audit trail: `AuditTrailRecorder` + `AuditLogEntry` and one new
+`audit_log` table (see `docs/SCR_Implementation_Report.md`).
 
 History honesty note: this team started from scratch on 29–30 Dec 2026,
 after the M0–M3 milestone windows had passed, so the work was done on a
@@ -45,9 +49,13 @@ final reports) landed in the first team commit, before the increment
 code commits that follow it in history. Nothing was backdated; commit
 dates are the real dates the work was pushed.
 
-Final state: 6 services + 4 value objects, 7 smell types addressed,
+Final state: 6 increment services + 4 value objects (7 services
+including the SCR `AuditTrailRecorder`), 7 smell types addressed,
 core code lines 9,624 → 9,555, core globals 35 → 33, functions over
-100 lines 13 → 12, no database schema change. Two numeric targets
+100 lines 13 → 12. **No database schema change was made in any of
+the three transformation increments; the SCR audit trail added one
+new table, `audit_log`** (both installer schemas plus
+`installer/audit_log_migration_*.sql`). Two numeric targets
 (globals ≤ 28, long functions ≤ 10) were honestly missed; see
 `docs/Verification_and_Quality_Report.md`.
 
@@ -75,7 +83,11 @@ php run.php
 
 This resets a dedicated `rosariosis_test` database, seeds a
 deterministic academic data set, runs scenarios CT-01…CT-14 against
-the real application code and compares with `golden.json`.
+the real application code and compares with `golden.json`
+(`Summary: 14/14 scenarios identical to golden (100%)`), then runs
+the SCR audit-trail scenarios CT-15…CT-22 as a separate gate
+(`SCR scenarios: 8/8 PASS`). The SCR gate never touches
+`golden.json`; `php scr_scenarios.php` runs it alone.
 Database settings come from environment variables
 (`ROSARIOSIS_TEST_DB_HOST/PORT/USER/PASSWORD/NAME`) or fall back to
 `config.inc.php` with the database name replaced. See
@@ -85,9 +97,14 @@ Database settings come from environment variables
 
 Each increment is a git branch. To roll back, check out the previous branch
 (`git checkout increment-2`, etc.) and restore the database snapshot
-taken before the increment; no schema change was made, so derived
-data reconciles by counts/checksums (see increment reports in
-`docs/`).
+taken before the increment; no increment changed the schema, so
+derived data reconciles by counts/checksums (see increment reports
+in `docs/`). The SCR schema addition rolls back separately:
+`DROP TABLE audit_log;` — grade/eligibility entry keeps working
+without it (fail-open, executed and verified on the test database
+31 Dec 2026, including re-applying
+`installer/audit_log_migration_mysql.sql` and verifying audit rows
+resume).
 
 ## Documentation
 
