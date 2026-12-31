@@ -132,31 +132,39 @@ backdoor and web-shell signature strings — for example
 is how the scanner recognises infected files. Heuristic antivirus
 scanning can mistake those signature strings for the malware itself.
 
-The exact flagged file is confirmed for one alert: on 31 Dec 2026
-Defender's "Affected items" for the downloaded
-`rosariosis-mobile.zip` (from
-`codeload.github.com/muhammadali-ip91/rosariosis/zip/refs/heads/mobile`)
-named `rosariosis-mobile/classes/scr34m/definitions/patterns_re.txt`.
-That file (167 lines, 4,946 bytes) is scr34m's regular-expression
-signature list: patterns for obfuscated `eval`/`base64_decode` calls,
-`chr()`-built strings and `$GLOBALS` injection tricks found in real
-PHP web shells. It is a text file of detection patterns, not
-executable code.
+Both flagged files are confirmed from Defender's "Affected items"
+on 31 Dec 2026 for the downloaded `rosariosis-mobile.zip` (from
+`codeload.github.com/muhammadali-ip91/rosariosis/zip/refs/heads/mobile`):
 
-Verified by SHA-256 comparison on 31 Dec 2026:
-`patterns_re.txt` hashes to
-`a8ebf63c68f56cf1a718009d36b2655d56874c5b2df4aaeaedf9d40e06649b2a`
-in upstream RosarioSIS commit
-`5eb503245dc40c680c079457bdd7dbf2f4639718`, in the team's working
-copy and in this repository — byte-identical, unmodified by the team.
-The other scr34m definition files and heuristic-sensitive upstream
-files (`ProgramFunctions/FileUpload.fnc.php`, `classes/Security.php`,
+- `Trojan:Script/Wacatac.B!ml` →
+  `rosariosis-mobile/classes/scr34m/definitions/patterns_re.txt`
+  (167 lines, 4,946 bytes): scr34m's regular-expression signature
+  list — patterns for obfuscated `eval`/`base64_decode` calls,
+  `chr()`-built strings and `$GLOBALS` injection tricks found in real
+  PHP web shells.
+- `Backdoor:PHP/Masqshell.E!dha` →
+  `rosariosis-mobile/classes/scr34m/definitions/patterns_raw.txt`
+  (471 lines, 9,295 bytes): scr34m's raw-string signature list —
+  literal backdoor and web-shell strings such as `@eval($_POST['`,
+  `system($_GET[`, `SHELL_PASSWORD`, `ConnectBackShell`.
+
+Both are plain-text detection-pattern lists, not executable code.
+
+Verified by SHA-256 comparison on 31 Dec 2026 against upstream
+RosarioSIS commit `5eb503245dc40c680c079457bdd7dbf2f4639718`, the
+team's working copy and this repository — byte-identical in all
+three, unmodified by the team:
+
+- `patterns_re.txt`:
+  `a8ebf63c68f56cf1a718009d36b2655d56874c5b2df4aaeaedf9d40e06649b2a`
+- `patterns_raw.txt`:
+  `8467419abd497a36cc2d4c2be858ae0d72ca2721045e7898e0e6152f139293a8`
+
+The remaining scr34m definition file (`patterns_iraw.txt`) and
+heuristic-sensitive upstream files
+(`ProgramFunctions/FileUpload.fnc.php`, `classes/Security.php`,
 `classes/Services_JSON.php`) are likewise byte-identical to upstream.
-No upstream file was deleted or changed to silence the alert. The
-"Affected items" path for the second alert
-(`Backdoor:PHP/Masqshell.E!dha`) has not been recorded yet, so its
-exact file is not yet confirmed; it is not claimed to be the same
-file without that evidence.
+No upstream file was deleted or changed to silence the alerts.
 
 Do **not** disable antivirus protection. If you need to run the demo
 on your own Windows laptop, add an exclusion for **only this project
