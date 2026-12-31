@@ -128,11 +128,6 @@ $LO_options = [
 	'responsive' => false,
 ];
 
-// @since 13.1 Search list of Subjects
-$LO_options_search = $LO_options;
-
-$LO_options_search['search'] = true;
-
 echo '<div class="st">';
 
 ListOutput(
@@ -142,7 +137,7 @@ ListOutput(
 	'Subjects',
 	$link,
 	[],
-	$LO_options_search
+	$LO_options
 );
 
 echo '</div>';
@@ -405,7 +400,7 @@ if ( $_REQUEST['modfunc'] == 'students' )
 		$link['FULL_NAME']['variables'] = [ 'student_id' => 'STUDENT_ID' ];
 	}
 
-	echo '<div class="st">';
+	echo '<div style="clear: both;">';
 
 	if ( ! empty( $_REQUEST['unscheduled'] ) )
 	{
@@ -437,8 +432,6 @@ if ( $_REQUEST['modfunc'] == 'students' )
 			$LO_options
 		);
 	}
-
-	echo '</div>';
 }
 
 /**

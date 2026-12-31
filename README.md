@@ -16,8 +16,9 @@ Eligibility. See `docs/Core_Scope_Freeze.md`.
 - Hamza Rafique Awan — B23F0001SE024
 - Ubaid Ullah Khan — B23F0241SE042
 
-All commits so far are Muhammad Ali's. Hamza's and Ubaid's review
-commits are pending; no contribution is fabricated in their names.
+Hamza's review commit is merged (`docs/reviews/Hamza_Review.md`);
+Ubaid's review commit is pending. No contribution is fabricated in
+their names.
 
 ## What was done
 
@@ -47,7 +48,10 @@ after the M0–M3 milestone windows had passed, so the work was done on a
 compressed schedule and the evidence package (including increment and
 final reports) landed in the first team commit, before the increment
 code commits that follow it in history. Nothing was backdated; commit
-dates are the real dates the work was pushed.
+dates are the real dates the work was pushed. On 31 Dec 2026 an
+upstream fork-sync merge (`d9b3f8e`) was made by mistake; its five
+upstream files were restored to the frozen baseline state in a
+follow-up revert commit, so the baseline freeze stands.
 
 Final state: 6 increment services + 4 value objects (7 services
 including the SCR `AuditTrailRecorder`), 7 smell types addressed,
