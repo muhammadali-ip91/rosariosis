@@ -150,6 +150,11 @@ on 31 Dec 2026 for the downloaded `rosariosis-mobile.zip` (from
 
 Both are plain-text detection-pattern lists, not executable code.
 
+A full pattern audit of the codebase (dangerous functions, obfuscation,
+team layer) is in [docs/Code_Safety_Audit.md](docs/Code_Safety_Audit.md):
+no harmful code was found; the alerts are heuristic matches on the
+scanner's own signature strings.
+
 Verified by SHA-256 comparison on 31 Dec 2026 against upstream
 RosarioSIS commit `5eb503245dc40c680c079457bdd7dbf2f4639718`, the
 team's working copy and this repository — byte-identical in all
